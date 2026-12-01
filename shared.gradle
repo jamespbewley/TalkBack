@@ -10,7 +10,7 @@ android.buildFeatures.resValues = true
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 ext {
-    talkbackApplicationId = "com.android.talkback"
+    talkbackApplicationId = "io.github.jamespbewley.harold"
 }
 
 java {
