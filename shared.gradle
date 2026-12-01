@@ -35,7 +35,7 @@ android {
         targetSdk 37
         ndk {
             abiFilters.clear()
-            abiFilters.addAll(['arm64-v8a', 'x86_64'])
+            abiFilters.addAll(['arm64-v8a'])
             ndkVersion = "29.0.14206865"
         }
         // We generate a build config field holding the application ID so that
