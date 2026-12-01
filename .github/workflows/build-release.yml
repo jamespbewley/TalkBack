@@ -33,10 +33,16 @@ jobs:
 
       - name: Decode the release keystore
         env:
-          KS_B64: ${{ secrets.HAROLD_KEYSTORE_BASE64 }}
+          KS_A: ${{ secrets.HAROLD_KEYSTORE_B64_A }}
+          KS_B: ${{ secrets.HAROLD_KEYSTORE_B64_B }}
+          KS_PASS: ${{ secrets.HAROLD_KEYSTORE_PASSWORD }}
         run: |
-          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/harold-release.keystore"
+          printf '%s%s' "$KS_A" "$KS_B" | base64 -d > "$RUNNER_TEMP/harold-release.keystore"
           ls -l "$RUNNER_TEMP/harold-release.keystore"
+          ACTUAL="$(sha256sum "$RUNNER_TEMP/harold-release.keystore" | cut -d' ' -f1)"
+          echo "Keystore SHA-256: $ACTUAL"
+          test "$ACTUAL" = "523b897fbc5c99d6f89bc970d7275ae662e6f295c607df17987c0d49d3faae25"
+          keytool -list -keystore "$RUNNER_TEMP/harold-release.keystore" -storepass "$KS_PASS"
 
       - name: Build the release APK (phone flavor)
         run: ./gradlew assemblePhoneRelease --console=plain
