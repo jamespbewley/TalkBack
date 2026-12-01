@@ -1,0 +1,31 @@
+name: Verify base APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the Run 3 APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: talkback-base-phone-debug
+          run-id: 46594187809
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: apk
+
+      - name: Inspect the APK
+        run: |
+          set -e
+          APK="$(find apk -name '*.apk' | head -1)"
+          echo "APK file: $APK" >> "$GITHUB_STEP_SUMMARY"
+          ls -la "$APK" >> "$GITHUB_STEP_SUMMARY"
+          AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"
+          if [ -z "$AAPT" ]; then AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)"; fi
+          echo "--- aapt dump badging ---" >> "$GITHUB_STEP_SUMMARY"
+          "$AAPT" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|native-code:|application-label:)" >> "$GITHUB_STEP_SUMMARY" || true
+          echo "--- native library ABIs in the APK ---" >> "$GITHUB_STEP_SUMMARY"
+          unzip -l "$APK" | grep -E "lib/" | awk '{print $4}' | cut -d/ -f2 | sort -u >> "$GITHUB_STEP_SUMMARY" || echo "no lib/ entries" >> "$GITHUB_STEP_SUMMARY"
+          echo "--- dex files ---" >> "$GITHUB_STEP_SUMMARY"
+          unzip -l "$APK" | grep -E "\.dex" >> "$GITHUB_STEP_SUMMARY" || true
