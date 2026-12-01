@@ -1688,7 +1688,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
       Source: A TalkBack menu option that allows dismissing an element on the screen.
       Description: This is presented to the user when an element supports a "dismiss" action. [CHAR LIMIT=NONE]
     -->
-    <string name="title_action_dismiss">Clear</string>
+    <string name="title_action_dismiss">Dismiss</string>
     <!--
       Source: A TalkBack menu option that allows expanding an element on the screen.
       Description: This is presented to the user when an element supports a "expand" action. [CHAR LIMIT=NONE]
