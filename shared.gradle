@@ -21,9 +21,7 @@ java {
 
 android {
         compileSdk {
-            version = release(36) {
-                it.minorApiLevel = 1
-            }
+            version = release(37)
         }
     buildToolsVersion '37.0.0'
     compileOptions {
@@ -34,7 +32,7 @@ android {
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled = true
         minSdk 26
-        targetSdk 36
+        targetSdk 37
         ndk {
             abiFilters.clear()
             abiFilters.addAll(['arm64-v8a', 'x86_64'])
