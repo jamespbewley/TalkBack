@@ -1,4 +1,10 @@
 # Harold Phase 0 — build the TalkBack base off-sandbox (Move B).
+# Revision 2 (2026-12-01): dropped android-actions/setup-android@v3 —
+# Run #1 failed in its setup step because the action runs
+# `sdkmanager tools` and the legacy 'tools' package no longer exists in
+# the SDK repository. The ubuntu-latest runner already ships the Android
+# SDK at $ANDROID_HOME, so install the pinned packages with its
+# sdkmanager directly.
 name: Build TalkBack base (Phase 0)
 
 on:
@@ -17,13 +23,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up the Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install the SDK packages the build pins
         run: |
-          sdkmanager "platforms;android-37.0" "platforms;android-36.1" \
-                     "build-tools;37.0.0" "ndk;29.0.14206865"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1)"
+          fi
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-37.0" "platforms;android-36.1" \
+                        "build-tools;37.0.0" "ndk;29.0.14206865"
 
       - name: Build the unmodified base (phone flavor, debug)
         run: ./gradlew assemblePhoneDebug --console=plain
