@@ -564,18 +564,15 @@ public class KeyComboMapper {
           result =
               pipeline.returnFeedback(
                   eventId,
-                  Feedback.create(
-                      eventId,
-                      Feedback.part()
-                          .speech(
-                              accessibilityService.getString(R.string.shortcut_notifications),
-                              SpeakOptions.create()
-                                  .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
-                                  .setFlags(FeedbackItem.FLAG_NO_HISTORY))
-                          .setSystemAction(
-                              Feedback.SystemAction.create(
-                                  AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS))
-                          .build()));
+                  Feedback.part()
+                      .speech(
+                          accessibilityService.getString(R.string.shortcut_notifications),
+                          SpeakOptions.create()
+                              .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
+                              .setFlags(FeedbackItem.FLAG_NO_HISTORY))
+                      .setSystemAction(
+                          Feedback.SystemAction.create(
+                              AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)));
       case RECENT_APPS ->
           result =
               pipeline.returnFeedback(

@@ -408,6 +408,17 @@ public enum TalkBackPhysicalKeyboardShortcut {
       /* KeyboardShortcut.KEYBOARD_SHORTCUT_ANNOUNCE_BATTERY_STATE */ 98,
       R.string.keycombo_shortcut_global_announce_battery_state,
       R.string.shortcut_announce_battery_state),
+  // HAROLD: speech on/off toggle (layer 2, item 7) — the keyboard counterpart of
+  // GestureShortcutMapping.TalkbackAction.TOGGLE_SPEECH, added beside ANNOUNCE_BATTERY_STATE
+  // just as in that enum, so KeyComboMapper's switch can dispatch it and the toggle can be
+  // bound to a key combo. Ordinal 143 is the next free value (highest base ordinal is 142,
+  // no duplicates); the ordinal is only consumed as a raw int (Performance logging and the
+  // ordinal lookup map in this class), so no proto value backs it. No default key (-1),
+  // following PAUSE_OR_RESUME_TALKBACK above.
+  TOGGLE_SPEECH(
+      /* KeyboardShortcut.KEYBOARD_SHORTCUT_TOGGLE_SPEECH */ 143,
+      -1 /* no default key */,
+      R.string.shortcut_toggle_speech),
   SPEECH_VOLUME_INCREASE(
       /* KeyboardShortcut.KEYBOARD_SHORTCUT_SPEECH_VOLUME_INCREASE */ 99,
       R.string.keycombo_shortcut_global_speech_volume_increase,
