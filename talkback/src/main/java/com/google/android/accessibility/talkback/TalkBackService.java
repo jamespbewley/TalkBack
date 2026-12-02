@@ -200,6 +200,7 @@ import com.google.android.accessibility.talkback.monitor.DeviceConfigurationMoni
 import com.google.android.accessibility.talkback.monitor.InputMethodMonitor;
 import com.google.android.accessibility.talkback.monitor.KeyboardLockMonitor;
 import com.google.android.accessibility.talkback.monitor.ProximitySensorMonitor;
+import com.google.android.accessibility.talkback.monitor.KeyguardLockMonitor;
 import com.google.android.accessibility.talkback.monitor.RingerModeAndScreenMonitor;
 import com.google.android.accessibility.talkback.monitor.VolumeMonitor;
 import com.google.android.accessibility.talkback.preference.PreferencesActivityUtils;
@@ -637,6 +638,8 @@ public class TalkBackService extends AccessibilityServiceCompat
 
   /** {@link BroadcastReceiver} for tracking the ringer and screen states. */
   private RingerModeAndScreenMonitor ringerModeAndScreenMonitor;
+  // HAROLD: announces "Screen locked" on real keyguard engagement (layer 2, item 5).
+  private KeyguardLockMonitor keyguardLockMonitor;
 
   /** {@link BroadcastReceiver} for tracking volume changes. */
   private VolumeMonitor volumeMonitor;
@@ -860,6 +863,9 @@ public class TalkBackService extends AccessibilityServiceCompat
     if (ringerModeAndScreenMonitor != null) {
       ringerModeAndScreenMonitor.stopMonitoring(this);
       ringerModeAndScreenMonitor.clearListeners();
+    }
+    if (keyguardLockMonitor != null) {
+      keyguardLockMonitor.stopMonitoring();
     }
     while (true) {
       synchronized (disableTalkBackCompleteAction) {
@@ -1585,7 +1591,18 @@ public class TalkBackService extends AccessibilityServiceCompat
     helper = new TalkBackUpdateHelper(this);
     helper.checkUpdate();
 
+    // HAROLD (James, Q8): speech off does not persist. Shutdown mutes the speaker; a fresh
+    // start always comes back speaking, like VoiceOver.
+    if (speechController != null) {
+      speechController.setMute(false);
+    }
+
     compositor.handleEvent(Compositor.EVENT_SPOKEN_FEEDBACK_ON, talkbackOnEventId);
+
+    // HAROLD (James, Q4): the battery level is announced right after "Harold starting".
+    if (batteryMonitor != null) {
+      batteryMonitor.announceLevelAtServiceStart();
+    }
 
     // If the locked-boot-completed intent was fired before onServiceConnected, we queued it,
     // so now we need to run it.
@@ -2154,6 +2171,10 @@ public class TalkBackService extends AccessibilityServiceCompat
     ringerModeAndScreenMonitor.addScreenChangedListener(proximitySensorMonitor);
     accessibilityEventProcessor.setRingerModeAndScreenMonitor(ringerModeAndScreenMonitor);
 
+    // HAROLD: lock announcements ride their own small monitor, started/stopped with the
+    // ringer/screen monitor.
+    keyguardLockMonitor = new KeyguardLockMonitor(this, pipeline.getFeedbackReturner());
+
     headphoneStateMonitor = new HeadphoneStateMonitor(this);
 
     ProcessorVolumeStream processorVolumeStream =
@@ -2590,6 +2611,10 @@ public class TalkBackService extends AccessibilityServiceCompat
 
     if (ringerModeAndScreenMonitor != null) {
       ringerModeAndScreenMonitor.startMonitoring(this);
+    }
+
+    if (keyguardLockMonitor != null) {
+      keyguardLockMonitor.startMonitoring();
     }
 
     if (headphoneStateMonitor != null) {
