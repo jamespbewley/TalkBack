@@ -204,6 +204,7 @@ import com.google.android.accessibility.talkback.monitor.KeyguardLockMonitor;
 import com.google.android.accessibility.talkback.monitor.RingerModeAndScreenMonitor;
 import com.google.android.accessibility.talkback.monitor.VolumeMonitor;
 import com.google.android.accessibility.talkback.preference.PreferencesActivityUtils;
+import com.google.android.accessibility.talkback.pronunciation.PronunciationDictionary;
 import com.google.android.accessibility.talkback.selector.SelectorController;
 import com.google.android.accessibility.talkback.selector.SelectorController.SelectorEventNotifier;
 import com.google.android.accessibility.talkback.speech.SpeechCacheController;
@@ -640,6 +641,12 @@ public class TalkBackService extends AccessibilityServiceCompat
   private RingerModeAndScreenMonitor ringerModeAndScreenMonitor;
   // HAROLD: announces "Screen locked" on real keyguard engagement (layer 2, item 5).
   private KeyguardLockMonitor keyguardLockMonitor;
+
+  // HAROLD: pronunciation dictionary, installed on the speech controller as its text
+  // transformer so every utterance is respelled the user's way (layer 3). Held in a field
+  // for the life of the service: the dictionary's preference-change listener must stay
+  // strongly reachable or it is garbage collected and settings edits stop applying live.
+  private PronunciationDictionary pronunciationDictionary;
 
   /** {@link BroadcastReceiver} for tracking volume changes. */
   private VolumeMonitor volumeMonitor;
@@ -1767,6 +1774,13 @@ public class TalkBackService extends AccessibilityServiceCompat
             FeatureFlagReader.catchIndexOutOfBounds(this),
             "TALKBACK",
             FeatureFlagReader.hasLocalCacheCapability(this));
+
+    // HAROLD (layer 3): install the pronunciation dictionary at the speech choke point.
+    // Every utterance the controller speaks or synthesizes into its cache passes through
+    // the dictionary exactly once, after composition, so focus feedback, hints, and
+    // Harold's own announcements are all pronounced the user's way.
+    pronunciationDictionary = new PronunciationDictionary(this);
+    speechController.setSpeechTextTransformer(pronunciationDictionary);
 
     if (FeatureFlagReader.enableAggressiveChunking(this)) {
       FeedbackProcessingUtils.enableAggressiveChunking();
