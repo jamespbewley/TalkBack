@@ -138,6 +138,81 @@
     -->
     <string name="template_battery_state">Power <xliff:g id="charging_status" example="connected">%1$s</xliff:g> <xliff:g id="battery_level" example="73">%2$s</xliff:g> percent <xliff:g id="battery_saver_mode_status" example="Battery saver on">%3$s</xliff:g></string>
 
+    <!-- HAROLD LAYER 2 (announcements). Wording fixed by James in HAROLD-SPEC.md. -->
+    <!--
+      Source: Harold charger announcements.
+      Description: These are spoken to the user. [CHAR LIMIT=NONE]
+    -->
+    <string name="harold_wired_charger_connected">Wired charger connected</string>
+    <string name="harold_wired_charger_disconnected">Wired charger disconnected</string>
+    <string name="harold_wireless_charger_connected">Wireless charger connected</string>
+    <string name="harold_wireless_charger_disconnected">Wireless charger disconnected</string>
+    <!--
+      Source: Harold battery sentence templates, appended to charger announcements and used for
+      standalone battery announcements. The user chooses "Battery level" or "Battery power"
+      phrasing in settings.
+      Description: These are spoken to the user. [CHAR LIMIT=NONE]
+    -->
+    <string name="template_harold_battery_level">Battery level <xliff:g id="battery_level" example="20">%1$s</xliff:g>%%.</string>
+    <string name="template_harold_battery_power">Battery power <xliff:g id="battery_level" example="20">%1$s</xliff:g>%%.</string>
+    <!--
+      Source: Harold low-battery severity lines, spoken after the battery sentence at the
+      thresholds James fixed (20, 10, 5 percent).
+      Description: These are spoken to the user. [CHAR LIMIT=NONE]
+    -->
+    <string name="value_harold_battery_low">Battery low</string>
+    <string name="value_harold_battery_very_low">Battery very low</string>
+    <string name="value_harold_battery_critically_low">Battery critically low, please connect to charger soon or phone will shut down</string>
+    <!--
+      Source: Harold slow-charger advisory, appended to a charger-connected announcement when
+      Android reports slow charging. Final text approved by James.
+      Description: This is spoken to the user. [CHAR LIMIT=NONE]
+    -->
+    <string name="harold_slow_charger_advisory">Warning: This is a slow charger. Charging speeds may be reduced due to the quality of this charger. For normal or fast charging speeds, use a cable and power adapter that support the power delivery recommended for your device. Fast charging is available if your device supports it. However, fast charging produces heat, and it is not recommended for continuous use. When you need a quick charge on the go, use fast charging in sessions of no more than 20 minutes at a time.</string>
+    <!--
+      Source: Harold lock announcements.
+      Description: These are spoken to the user. [CHAR LIMIT=NONE]
+    -->
+    <string name="value_harold_screen_locked">Screen locked.</string>
+    <!--
+      Source: Harold speech toggle announcements and action label.
+      Description: These are spoken to the user / shown in gesture settings. [CHAR LIMIT=NONE]
+    -->
+    <string name="value_harold_speech_on">Speech on</string>
+    <string name="value_harold_speech_off">Speech off</string>
+    <string name="shortcut_value_toggle_speech">toggle_speech</string>
+    <string name="shortcut_toggle_speech">Toggle speech</string>
+    <!--
+      Source: Harold clear-all confirmation dialog (layer 2, item 8). Button order is deliberate:
+      "Yes" is the left button, "No" is the right button.
+      Description: Shown and spoken to the user. [CHAR LIMIT=NONE]
+    -->
+    <string name="harold_clear_all_confirm_question">Are you sure you want to clear these notifications?</string>
+    <string name="harold_dialog_yes">Yes</string>
+    <string name="harold_dialog_no">No</string>
+    <!--
+      Source: Harold fingerprint sensor location guidance, spoken on the lock screen for devices
+      with in-screen fingerprint sensors. Descriptions fixed by James.
+      Description: These are spoken to the user. [CHAR LIMIT=NONE]
+    -->
+    <string name="harold_fingerprint_location_pixel">The fingerprint sensor is above the charging port, in the center of the lower half of the screen, about halfway up the bottom half. Find the charging port at the bottom center of the phone, then move up from there.</string>
+    <string name="harold_fingerprint_location_galaxy">The fingerprint sensor is above the charging port, dead center, about three inches up from the bottom edge of the screen. Find the charging port at the bottom center of the phone, then move up from there.</string>
+    <string name="harold_fingerprint_location_generic">The fingerprint sensor is above the charging port, dead center, in the lower half of the screen. Find the charging port at the bottom center of the phone, then move up from there.</string>
+    <!-- Harold settings: battery phrasing choice and fingerprint guidance switch. -->
+    <string name="pref_harold_battery_phrasing_key">pref_harold_battery_phrasing_key</string>
+    <string name="pref_harold_battery_phrasing_default">level</string>
+    <string name="title_pref_harold_battery_phrasing">Battery announcement wording</string>
+    <string-array name="pref_harold_battery_phrasing_entries">
+      <item>Battery level</item>
+      <item>Battery power</item>
+    </string-array>
+    <string-array name="pref_harold_battery_phrasing_values">
+      <item>level</item>
+      <item>power</item>
+    </string-array>
+    <string name="pref_harold_fingerprint_guidance_key">pref_harold_fingerprint_guidance_key</string>
+    <string name="title_pref_harold_fingerprint_guidance">Fingerprint sensor location guidance</string>
+
   <!-- Template for language options menu item-->
   <string name="template_language_options_menu_item"><xliff:g id="language">%1$s</xliff:g> (<xliff:g id="country">%2$s</xliff:g>)</string>
 
@@ -167,7 +242,7 @@
       Source: A value for announcing unlocking of the device.
       Description: This is spoken to the user. [CHAR LIMIT=NONE]
     -->
-    <string name="value_device_unlocked">Device unlocked.</string>
+    <string name="value_device_unlocked">Screen unlocked.</string>
     <!-- PREFERENCES -->
     <!--
       Source: Preference category for audio.
@@ -1448,7 +1523,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
     <!-- Label for the shortcut that activates the Overview button. [CHAR_LIMIT=40] -->
     <string name="shortcut_overview">Overview</string>
     <!-- Label for the shortcut that opens the notifications shade. [CHAR_LIMIT=40] -->
-    <string name="shortcut_notifications">Notifications</string>
+    <string name="shortcut_notifications">Notification center</string>
     <!-- Label for the shortcut that opens the quick settings. [CHAR_LIMIT=50] -->
     <string name="shortcut_quick_settings">Control center</string>
     <!-- Label for the shortcut that opens the custom action menu. [CHAR_LIMIT=40] -->
