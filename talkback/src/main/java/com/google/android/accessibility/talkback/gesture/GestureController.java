@@ -373,35 +373,29 @@ public class GestureController {
       result =
           pipeline.returnFeedback(
               eventId,
-              Feedback.create(
-                  eventId,
-                  Feedback.part()
-                      .speech(
-                          service.getString(R.string.shortcut_notifications),
-                          SpeakOptions.create()
-                              .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
-                              .setFlags(FeedbackItem.FLAG_NO_HISTORY))
-                      .setSystemAction(
-                          Feedback.SystemAction.create(
-                              AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS))
-                      .build()));
+              Feedback.part()
+                  .speech(
+                      service.getString(R.string.shortcut_notifications),
+                      SpeakOptions.create()
+                          .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
+                          .setFlags(FeedbackItem.FLAG_NO_HISTORY))
+                  .setSystemAction(
+                      Feedback.SystemAction.create(
+                          AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)));
     } else if (action.equals(service.getString(R.string.shortcut_value_quick_settings))) {
       // HAROLD: same, for "Control center" (layer 2, item 4).
       result =
           pipeline.returnFeedback(
               eventId,
-              Feedback.create(
-                  eventId,
-                  Feedback.part()
-                      .speech(
-                          service.getString(R.string.shortcut_quick_settings),
-                          SpeakOptions.create()
-                              .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
-                              .setFlags(FeedbackItem.FLAG_NO_HISTORY))
-                      .setSystemAction(
-                          Feedback.SystemAction.create(
-                              AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS))
-                      .build()));
+              Feedback.part()
+                  .speech(
+                      service.getString(R.string.shortcut_quick_settings),
+                      SpeakOptions.create()
+                          .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
+                          .setFlags(FeedbackItem.FLAG_NO_HISTORY))
+                  .setSystemAction(
+                      Feedback.SystemAction.create(
+                          AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)));
     } else if (action.equals(service.getString(R.string.shortcut_value_all_apps))) {
       result =
           pipeline.returnFeedback(
