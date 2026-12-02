@@ -527,6 +527,9 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
         R.string.shortcut_value_announce_current_title, R.string.shortcut_announce_current_title),
     ANNOUNCE_BATTERY_STATE(
         R.string.shortcut_value_announce_battery_state, R.string.shortcut_announce_battery_state),
+    // HAROLD: speech on/off toggle (layer 2, item 7). The three-finger double-tap gesture
+    // that calls it is layer 4; this action is its single entry point until then.
+    TOGGLE_SPEECH(R.string.shortcut_value_toggle_speech, R.string.shortcut_toggle_speech),
     ANNOUNCE_PHONETIC_PRONUNCIATION(
         R.string.shortcut_value_announce_phonetic_pronunciation,
         R.string.shortcut_announce_phonetic_pronunciation),
