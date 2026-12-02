@@ -205,6 +205,35 @@
     <string name="pref_harold_fingerprint_guidance_key">pref_harold_fingerprint_guidance_key</string>
     <string name="title_pref_harold_fingerprint_guidance">Fingerprint sensor location guidance</string>
 
+    <!-- HAROLD LAYER 3 (pronunciation dictionary). -->
+    <!--
+      Source: Harold pronunciation dictionary settings screen and add/edit dialogs.
+      Description: Shown in Harold settings. The entry summary is also what a user hears when
+      browsing the dictionary list. [CHAR LIMIT=NONE]
+    -->
+    <string name="pref_harold_pronunciation_dictionary_key">pref_harold_pronunciation_dictionary_key</string>
+    <string name="title_pref_harold_pronunciation_dictionary">Pronunciation dictionary</string>
+    <string name="summary_pref_harold_pronunciation_dictionary">Set how Harold pronounces names and words</string>
+    <string name="pref_harold_pronunciation_enabled_key">pref_harold_pronunciation_enabled_key</string>
+    <string name="title_pref_harold_pronunciation_enabled">Use pronunciation dictionary</string>
+    <string name="pref_harold_pronunciation_entries_key">pref_harold_pronunciation_entries_key</string>
+    <string name="pref_harold_pronunciation_entries_category_key">pref_harold_pronunciation_entries_category_key</string>
+    <string name="title_pref_harold_pronunciation_entries">Words</string>
+    <string name="summary_harold_pronunciation_entry">Pronounced: <xliff:g id="pronunciation" example="beta">%1$s</xliff:g></string>
+    <string name="pref_harold_pronunciation_add_key">pref_harold_pronunciation_add_key</string>
+    <string name="title_pref_harold_pronunciation_add">Add a word</string>
+    <string name="value_harold_pronunciation_no_entries">No words yet. Add a word to tell Harold how to say it.</string>
+    <string name="title_harold_pronunciation_add_dialog">Add a word</string>
+    <string name="title_harold_pronunciation_edit_dialog">Edit word</string>
+    <string name="label_harold_pronunciation_word">Word</string>
+    <string name="label_harold_pronunciation_pronunciation">Pronounced as</string>
+    <string name="hint_harold_pronunciation_word">For example, Bata</string>
+    <string name="hint_harold_pronunciation_pronunciation">For example, beta</string>
+    <string name="button_harold_pronunciation_save">Save</string>
+    <string name="button_harold_pronunciation_delete">Delete</string>
+    <string name="error_harold_pronunciation_empty_word">Enter a word</string>
+    <string name="error_harold_pronunciation_empty_pronunciation">Enter how the word should sound</string>
+
   <!-- Template for language options menu item-->
   <string name="template_language_options_menu_item"><xliff:g id="language">%1$s</xliff:g> (<xliff:g id="country">%2$s</xliff:g>)</string>
 
