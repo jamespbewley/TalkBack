@@ -91,4 +91,12 @@
       android:defaultValue="true"
       android:key="@string/pref_harold_fingerprint_guidance_key"
       android:title="@string/title_pref_harold_fingerprint_guidance" />
+
+  <!-- HAROLD LAYER 3 settings -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_pronunciation_dictionary_key"
+      android:title="@string/title_pref_harold_pronunciation_dictionary"
+      android:summary="@string/summary_pref_harold_pronunciation_dictionary"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.PronunciationDictionaryFragment" >
+  </com.google.android.accessibility.material.preference.AccessibilitySuitePreference>
 </PreferenceScreen>
