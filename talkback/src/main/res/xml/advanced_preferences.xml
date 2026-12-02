@@ -77,4 +77,18 @@
         android:key="@string/pref_show_tos_key"
         android:title="@string/title_pref_show_tos"/>
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
+
+  <!-- HAROLD LAYER 2 settings -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
+      android:defaultValue="@string/pref_harold_battery_phrasing_default"
+      android:dialogTitle="@string/title_pref_harold_battery_phrasing"
+      android:entries="@array/pref_harold_battery_phrasing_entries"
+      android:entryValues="@array/pref_harold_battery_phrasing_values"
+      android:key="@string/pref_harold_battery_phrasing_key"
+      android:summary="%s"
+      android:title="@string/title_pref_harold_battery_phrasing" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="true"
+      android:key="@string/pref_harold_fingerprint_guidance_key"
+      android:title="@string/title_pref_harold_fingerprint_guidance" />
 </PreferenceScreen>
