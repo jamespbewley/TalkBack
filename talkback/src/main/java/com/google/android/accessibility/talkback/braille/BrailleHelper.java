@@ -473,16 +473,13 @@ public final class BrailleHelper implements ScreenReaderActionPerformer {
     }
     return feedbackReturner.returnFeedback(
         Performance.EVENT_ID_UNTRACKED,
-        Feedback.create(
-            Performance.EVENT_ID_UNTRACKED,
-            Feedback.part()
-                .speech(
-                    accessibilityService.getString(announcementResId),
-                    SpeechController.SpeakOptions.create()
-                        .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
-                        .setFlags(FeedbackItem.FLAG_NO_HISTORY))
-                .setSystemAction(Feedback.SystemAction.create(globalAction))
-                .build()));
+        Feedback.part()
+            .speech(
+                accessibilityService.getString(announcementResId),
+                SpeechController.SpeakOptions.create()
+                    .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
+                    .setFlags(FeedbackItem.FLAG_NO_HISTORY))
+            .setSystemAction(Feedback.SystemAction.create(globalAction)));
   }
 
   private boolean performGlobalAction(int globalAction) {
