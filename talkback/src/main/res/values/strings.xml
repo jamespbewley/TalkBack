@@ -183,14 +183,6 @@
     <string name="shortcut_value_toggle_speech">toggle_speech</string>
     <string name="shortcut_toggle_speech">Toggle speech</string>
     <!--
-      Source: Harold clear-all confirmation dialog (layer 2, item 8). Button order is deliberate:
-      "Yes" is the left button, "No" is the right button.
-      Description: Shown and spoken to the user. [CHAR LIMIT=NONE]
-    -->
-    <string name="harold_clear_all_confirm_question">Are you sure you want to clear these notifications?</string>
-    <string name="harold_dialog_yes">Yes</string>
-    <string name="harold_dialog_no">No</string>
-    <!--
       Source: Harold fingerprint sensor location guidance, spoken on the lock screen for devices
       with in-screen fingerprint sensors. Descriptions fixed by James.
       Description: These are spoken to the user. [CHAR LIMIT=NONE]
