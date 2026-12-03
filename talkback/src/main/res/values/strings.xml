@@ -1046,18 +1046,18 @@
     <string name="summary_speak_container_element_positions">Includes info while entering and exiting lists, grids, and other containers</string>
 
     <!-- Title of dialog to confirm the Focus delay reading control items being added. [CHAR LIMIT=NONE] -->
-    <string name="confirm_focus_delay_reading_control_added_dialog_title">Focus delay added to reading control</string>
+    <string name="confirm_focus_delay_reading_control_added_dialog_title">Focus delay added to rotor</string>
     <!-- Message of dialog to confirm the Focus delay reading control items being added. [CHAR LIMIT=NONE] -->
-    <string name="confirm_focus_delay_reading_control_added_dialog_message">Swipe with 3 fingers to use reading control and change the focus delay at any time</string>
+    <string name="confirm_focus_delay_reading_control_added_dialog_message">Swipe with 3 fingers to use the rotor and change the focus delay at any time</string>
 
     <!-- Title of dialog to confirm the typing focus delay reduction which enables the Lift-to-type to do the CLICK. [CHAR LIMIT=NONE] -->
     <string name="confirm_the_typing_focus_delay_reduction_dialog_title">Switch to lift-to-type?</string>
     <!-- Description what the side effect would be when focus delay decreased, and TalkBack would enable the Lift-to-type. [CHAR LIMIT=NONE] -->
     <string name="message_of_typing_focus_delay_reduction_confirm_dialog">When typing focus delay is set below 0.3 seconds, double-tap to type will be very difficult to perform. Choose \"Switch\" to automatically switch to lift to type.\n\nTo use lift-to-type, hold your finger to select any key, then lift for typing.\n\nYou can customize this in Harold settings.</string>
     <!-- Title of dialog to confirm the typing focus delay reading control items being added. [CHAR LIMIT=NONE] -->
-    <string name="confirm_typing_focus_delay_reading_control_added_dialog_title">Typing focus delay added to reading control</string>
+    <string name="confirm_typing_focus_delay_reading_control_added_dialog_title">Typing focus delay added to rotor</string>
     <!-- Message of dialog to confirm the Focus delay reading control items being added. [CHAR LIMIT=NONE] -->
-    <string name="confirm_typing_focus_delay_reading_control_added_dialog_message">If you have issues with double-tap while typing, swipe with 3 fingers to use reading control and change to a longer typing focus delay</string>
+    <string name="confirm_typing_focus_delay_reading_control_added_dialog_message">If you have issues with double-tap while typing, swipe with 3 fingers to use the rotor and change to a longer typing focus delay</string>
     <!-- A warning message to tell the situation user cannot change typing focus delay. [CHAR LIMIT=NONE] -->
     <string name="gestures_announce_typing_focus_wont_change">Typing focus delay is not functioning without Lift-to-type.</string>
 
@@ -1176,7 +1176,7 @@
     <!-- Label for the button to launch an activity for managing TalkBack's custom menus. [CHAR LIMIT=100] -->
     <string name="title_pref_category_context_menu">Customize Harold menu</string>
     <!-- Label for the button to launch an activity for managing TalkBack's custom menus. [CHAR LIMIT=100] -->
-    <string name="title_pref_category_selector_menu">Customize reading controls</string>
+    <string name="title_pref_category_selector_menu">Customize rotor</string>
     <!-- Label for the button to launch an activity for managing TalkBack's navigation options menus. [CHAR LIMIT=100] -->
     <string name="title_pref_category_navigation_menu">Edit navigation options</string>
     <!-- Label for the button to launch an activity for managing TalkBack's keyboard shortcuts. [CHAR LIMIT=40] -->
@@ -1199,17 +1199,17 @@
     Source: Summary subtext for quick menu setting.
     Description: Explains how quick menu is opened. [CHAR LIMIT=NONE]
     -->
-    <string name="pref_category_selector_menu_summary">To use the reading controls, swipe left or right with 3 fingers. You can also swipe up or down with 3 fingers.</string>
+    <string name="pref_category_selector_menu_summary">To use the rotor, rotate with two fingers to choose a setting, then swipe up or down to apply it.</string>
     <!--
     Source: Summary subtext for quick menu setting in XR.
     Description: Explains how quick menu is opened without multifinger support. [CHAR LIMIT=NONE]
     -->
-    <string name="pref_category_selector_menu_summary_xr">To cycle between reading controls, turn your secondary palm in, hold your pinch, move right or left, and release.</string>
+    <string name="pref_category_selector_menu_summary_xr">To cycle between rotor settings, turn your secondary palm in, hold your pinch, move right or left, and release.</string>
     <!--
     Source: Summary subtext for quick menu setting.
     Description: Explains how quick menu is opened without multifinger support. [CHAR LIMIT=NONE]
     -->
-    <string name="pref_category_selector_menu_summary_single_finger">To use the reading controls, swipe up then down.</string>
+    <string name="pref_category_selector_menu_summary_single_finger">To use the rotor, swipe up then down.</string>
     <string name="title_pref_manage_keyboard_shortcuts">Keyboard shortcuts</string>
     <!-- Label for the button to export custom labels data as a file. [CHAR LIMIT=40] -->
     <string name="title_pref_export_custom_labels">Export custom labels</string>
@@ -1377,9 +1377,9 @@
     <!-- Keyboard key combination assignment for Navigate to previous item action [CHAR LIMIT=40] -->
     <string name="keycombo_menu_navigate_previous">Navigate to previous item</string>
     <!-- Keyboard key combination assignment for Navigate to previous category (based on reading controls) [CHAR LIMIT=60] -->
-    <string name="keycombo_menu_navigate_up">Navigate to previous category (based on reading controls)</string>
+    <string name="keycombo_menu_navigate_up">Navigate to previous category (based on the rotor)</string>
     <!-- Keyboard key combination assignment for Navigate to next category (based on reading controls) [CHAR LIMIT=60] -->
-    <string name="keycombo_menu_navigate_down">Navigate to next category (based on reading controls)</string>
+    <string name="keycombo_menu_navigate_down">Navigate to next category (based on the rotor)</string>
     <!-- Keyboard key combination assignment for Navigate to first visible item action [CHAR LIMIT=40] -->
     <string name="keycombo_menu_navigate_first">Navigate to first item</string>
     <!-- Keyboard key combination assignment for Navigate to last visible item action [CHAR LIMIT=40] -->
@@ -1423,13 +1423,13 @@
     <!-- Keyboard key combination assignment for Play or pause action [CHAR LIMIT=60] -->
     <string name="keycombo_menu_global_play_pause_media">Play or pause media</string>
     <!-- Keyboard key combination assignment for selecting previous reading control action [CHAR LIMIT=90] -->
-    <string name="keycombo_menu_global_scroll_forward_reading_menu">Select next reading control</string>
+    <string name="keycombo_menu_global_scroll_forward_reading_menu">Select next rotor setting</string>
     <!-- Keyboard key combination assignment for selecting next reading control action [CHAR LIMIT=90] -->
-    <string name="keycombo_menu_global_scroll_backward_reading_menu">Select previous reading control</string>
+    <string name="keycombo_menu_global_scroll_backward_reading_menu">Select previous rotor setting</string>
     <!-- Keyboard key combination assignment for adjust reading control up action [CHAR LIMIT=80] -->
-    <string name="keycombo_menu_global_adjust_reading_settings_previous">Adjust reading control up</string>
+    <string name="keycombo_menu_global_adjust_reading_settings_previous">Adjust rotor setting up</string>
     <!-- Keyboard key combination assignment for adjust reading control down action [CHAR LIMIT=80] -->
-    <string name="keycombo_menu_global_adjust_reading_setting_next">Adjust reading control down</string>
+    <string name="keycombo_menu_global_adjust_reading_setting_next">Adjust rotor setting down</string>
     <!-- Keyboard key combination assignment for hiding or showing screen [CHAR LIMIT=80] -->
     <string name="keycombo_menu_global_hide_or_show_screen">Hide or show screen</string>
     <!-- Keyboard key combination assignment for toggling pass through once mode [CHAR LIMIT=80] -->
@@ -2265,9 +2265,9 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <!-- Label for the shortcut that opens the language option menu. [CHAR_LIMIT=40] -->
   <string name="shortcut_show_language_options">Change spoken language</string>
   <!--Label for the shortcut that selects the next setting [CHAR_LIMIT=100]-->
-  <string name="shortcut_select_next_setting">Next reading control</string>
+  <string name="shortcut_select_next_setting">Next rotor setting</string>
   <!--Label for the shortcut that selects the previous setting [CHAR_LIMIT=100]-->
-  <string name="shortcut_select_previous_setting">Previous reading control</string>
+  <string name="shortcut_select_previous_setting">Previous rotor setting</string>
   <!--Label for the shortcut that enables pass-through [CHAR_LIMIT=NONE] -->
   <string name="shortcut_pass_through_next">Pass one touch through</string>
   <!--Label for the shortcut that triggers clicking the Accessibility button -->
@@ -2276,9 +2276,9 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <string name="shortcut_a11y_button_long_press">Hold accessibility shortcut</string>
   <!-- TODO: add selector shortcuts to perform next and previous actions specific to the selected setting. -->
   <!--Label for the shortcut that performs the selected setting's next action [CHAR_LIMIT=70]-->
-  <string name="shortcut_selected_setting_next_action">Move reading control down or forward</string>
+  <string name="shortcut_selected_setting_next_action">Move rotor setting down or forward</string>
   <!--Label for the shortcut that performs the selected setting's previous action [CHAR_LIMIT=70]-->
-  <string name="shortcut_selected_setting_previous_action">Move reading control up or backward</string>
+  <string name="shortcut_selected_setting_previous_action">Move rotor setting up or backward</string>
   <!-- Label for the screen search result list. -->
   <string name="label_screen_search_result">Search result</string>
   <!-- Label for the generic name of a landmark of type "search", representing a container that contains a search field. Displayed in the screen search results. -->
@@ -3372,7 +3372,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <string name="typing_echo_change"><xliff:g example="Characters" id="echoValue">%1$s</xliff:g> echo physical keyboard</string>
 
   <!-- Usage hint for how to toggle reading control mode. This is spoken to the user. [CHAR_LIMIT=100] -->
-  <string name="reading_control_toggle_prefix_xr">Secondary palm in, long press to toggle reading control mode. </string>
+  <string name="reading_control_toggle_prefix_xr">Secondary palm in, long press to toggle rotor mode. </string>
   <!-- One or two gesture name. This is spoken to the user. [CHAR_LIMIT=100]-->
   <string name="gesture_1_or_2"><xliff:g example="swipe up">%1$s</xliff:g> or <xliff:g example="swipe down">%2$s</xliff:g></string>
   <!-- Usage hint for how to select setting. This is spoken to the user. [CHAR_LIMIT=200] -->
@@ -3455,7 +3455,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <!-- Navigation subtitle. The translation should be the same as "navigation" in jump_between_headings_text and jump_between_headings_text_pre_r.[CHAR_LIMIT=NONE]-->
   <string name="navigation_heading">Navigation</string>
   <!-- Setting selector subtitle. [CHAR_LIMIT=NONE]-->
-  <string name="setting_selector_heading">Reading controls</string>
+  <string name="setting_selector_heading">Rotor</string>
   <!-- The text to introduce how to pause or play media. [CHAR_LIMIT=NONE]-->
   <string name="new_shortcut_gesture_pause_or_play_media_text">To pause or play media in a video or music app, double-tap with 2 fingers. Try it now.</string>
   <!-- The text to introduce how to pause or play media. [CHAR_LIMIT=NONE]-->
@@ -3504,7 +3504,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   -->
   <string name="new_shortcut_gesture_selection_mode_on_announcement">Selection mode on or off. Usually, this will start or stop text selection mode when you are inside an input field. Swipe right to continue.</string>
   <!-- The text to introduce how to use reading controls. [CHAR_LIMIT=NONE]-->
-  <string name="new_shortcut_gesture_reading_menu_text">To use the reading controls, swipe left or right with 3 fingers. You can also swipe up or down with 3 fingers.</string>
+  <string name="new_shortcut_gesture_reading_menu_text">To use the rotor, rotate with two fingers to choose a setting, then swipe up or down to apply it.</string>
   <!-- A text to notify that gestures might not be correct because some gestures are customized. [CHAR_LIMIT=NONE]-->
   <string name="new_shortcut_gesture_note">Note: You have customized some of your gestures, so this information may not be accurate. To review your gestures, go to Harold settings.</string>
   <!-- For welcome page when user updates to R. -->
@@ -3579,7 +3579,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <!-- The first instruction of the Announcing text formatting page. [CHAR_LIMIT=NONE]-->
   <string name="announcing_text_formatting_option1">Focus on the item with formatting, open the Harold menu, and select \"Describe text formatting\", or</string>
   <!-- The second instruction of the Announcing text formatting page. [CHAR_LIMIT=NONE]-->
-  <string name="announcing_text_formatting_option2">Add a reading control for text formatting that will turn on or off the announcement of formatting changes.</string>
+  <string name="announcing_text_formatting_option2">Add a rotor setting for text formatting that will turn on or off the announcement of formatting changes.</string>
   <!-- The middle content of the Announcing text formatting page. [CHAR_LIMIT=NONE]-->
   <string name="announcing_text_formatting_middle">When you’re ready to try it, here’s an example of formatted text:</string>
   <!-- The tail content of the Announcing text formatting page. [CHAR_LIMIT=NONE]-->
@@ -3715,9 +3715,9 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <!-- The text to introduce TalkBack menu and how to open it via single finger gestures. [CHAR_LIMIT=NONE]-->
   <string name="menus_talkback_menu_text_pre_r">The Harold menu includes settings and controls that you may need often.\n\nOpen the Harold menu now by swiping down then right.</string>
   <!-- The text to introduce how to adjust reading settings quickly via multi-fingers gestures. [CHAR_LIMIT=NONE]-->
-  <string name="menus_selector_text">These shortcuts can help you quickly change settings, like switching your navigation from characters to words or changing Harold\'s speech rate.\n\nTo quickly change your reading controls, swipe left with 3 fingers or swipe right with 3 fingers.\n\nYou can customize the Harold menu and your reading controls later in Harold settings.</string>
+  <string name="menus_selector_text">These shortcuts can help you quickly change settings, like switching your navigation from characters to words or changing Harold\'s speech rate.\n\nTo quickly change your rotor settings, swipe left with 3 fingers or swipe right with 3 fingers.\n\nYou can customize the Harold menu and your rotor settings later in Harold settings.</string>
   <!-- The text to introduce how to adjust reading settings quickly via single finger gestures. [CHAR_LIMIT=NONE]-->
-  <string name="menus_selector_text_pre_r">These shortcuts can help you quickly change settings, like switching your navigation from characters to words or changing Harold\'s speech rate.\n\nTo quickly change your reading controls, swipe down and then back up.\n\nYou can customize the Harold menu and your reading controls later in Harold settings.</string>
+  <string name="menus_selector_text_pre_r">These shortcuts can help you quickly change settings, like switching your navigation from characters to words or changing Harold\'s speech rate.\n\nTo quickly change your rotor settings, swipe down and then back up.\n\nYou can customize the Harold menu and your rotor settings later in Harold settings.</string>
   <!-- The title of all set page. [CHAR_LIMIT=NONE]-->
   <string name="all_set_title">All set!</string>
   <!-- The text to notify user tutorial is finished. [CHAR_LIMIT=NONE]-->
@@ -3912,7 +3912,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   Source: The hint about continuing to find the finish button in container navigation tutorial.
   Description: In RTL language, "right" and "left" should be translated reverse. [CHAR_LIMIT=NONE]
   -->
-  <string name="container_find_finish_button_text">You’ve exited the list of containers. You can add containers to your reading controls anytime for easier access.\n\nSwipe right to find the finish button.</string>
+  <string name="container_find_finish_button_text">You’ve exited the list of containers. You can add containers to your rotor anytime for easier access.\n\nSwipe right to find the finish button.</string>
 
   <!-- The title of jump between containers page. [CHAR_LIMIT=NONE]-->
   <string name="jump_between_container_title">Jump between containers</string>
@@ -3951,7 +3951,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <!-- The title of navigate by screen search page. [CHAR_LIMIT=NONE] -->
   <string name="screen_search_navigation_title">Navigate by screen search</string>
   <!-- The description about how to use screen search navigation. [CHAR_LIMIT=NONE]-->
-  <string name="screen_search_navigation_text">You can quickly move between different search results from screen search after you’ve selected a result.\n\nTo do this, use reading controls by swiping left or right with 3 fingers, and find the item called screen search.\n\nLet’s try it now. Below is a list of 3 buttons, all of them containing the text “action”. Search for “action” using screen search, then navigate by screen search to move between them.</string>
+  <string name="screen_search_navigation_text">You can quickly move between different search results from screen search after you’ve selected a result.\n\nTo do this, use the rotor by swiping left or right with 3 fingers, and find the item called screen search.\n\nLet’s try it now. Below is a list of 3 buttons, all of them containing the text “action”. Search for “action” using screen search, then navigate by screen search to move between them.</string>
   <!-- The text of buttons in screen search navigation page. [CHAR_LIMIT=NONE]-->
   <string name="screen_search_action_button_1_text">Action 1</string>
   <!-- The text of buttons in screen search navigation page. [CHAR_LIMIT=NONE]-->
@@ -4516,7 +4516,7 @@ Do not use any markdown in your response."</string>
       Source: Preference title.
       Description: This preference controlling whether automatically enters the table navigation. [CHAR_LIMIT=NONE]
     -->
-  <string name="pref_auto_enter_table_navigation_title">Automatically switch to table navigation reading control when entering a table</string>
+  <string name="pref_auto_enter_table_navigation_title">Automatically switch to the table navigation rotor setting when entering a table</string>
 
   <!-- The title of menu item to provide text formatting information from a text. [CHAR_LIMIT=60] -->
   <string name="title_text_formatting_menu">Describe text formatting</string>
