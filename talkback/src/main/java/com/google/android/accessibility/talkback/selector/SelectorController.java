@@ -630,9 +630,7 @@ public class SelectorController implements UserInputEventListener {
         cachedAdjustSelectedSettingGestureNames = null;
         // HAROLD (layer 4, Batch E): the Rotor Items configuration is cached for the rotor
         // cycle; drop the cache when the Rotor Items settings write a new configuration.
-        if (TextUtils.equals(key, context.getString(R.string.pref_harold_rotor_items_key))) {
-          cachedRotorConfiguration = null;
-        }
+        invalidateRotorConfigurationIfNeeded(key);
       };
 
   /**
@@ -641,6 +639,18 @@ public class SelectorController implements UserInputEventListener {
    * Items settings, so cycle reads never re-parse the stored configuration.
    */
   private RotorItem.@Nullable Configuration cachedRotorConfiguration;
+
+  /**
+   * HAROLD (layer 4, Batch E): drops the cached Rotor Items configuration when the Rotor Items
+   * settings write a new configuration. The key check lives in this method because {@link
+   * #sharedPreferenceChangeListener} is a field initializer, which cannot reference the
+   * constructor-assigned {@link #context} directly.
+   */
+  private void invalidateRotorConfigurationIfNeeded(@Nullable String key) {
+    if (TextUtils.equals(key, context.getString(R.string.pref_harold_rotor_items_key))) {
+      cachedRotorConfiguration = null;
+    }
+  }
 
   private Setting settingToRestore;
 
