@@ -189,6 +189,13 @@ public class VerbosityPrefFragment extends TalkbackBaseFragment {
    * Collects all verbosity-controlled preferences.
    *
    * <p>Note: Speak element ids and Punctuation preference are not included.
+   *
+   * <p>HAROLD (layer 4, Batch K): the rebuilt Verbosity page interleaves stored-only
+   * Harold rows (keys {@code pref_harold_verbosity_*}) into this category, in the
+   * photographed order. Those rows are not verbosity-preset controlled, so they are
+   * skipped here: only preferences whose (restored) key is in the verbosity key maps
+   * built by {@link #buildMap()} are collected, which keeps the set of preferences
+   * this fragment remaps to preset keys exactly the base set.
    */
   private ArrayList<Preference> collectDetailedPreferences() {
     ArrayList<Preference> detailedPrefs = new ArrayList<>();
@@ -198,10 +205,18 @@ public class VerbosityPrefFragment extends TalkbackBaseFragment {
       return detailedPrefs;
     }
 
-    // For each preference... collect
+    // For each preference... collect the verbosity-controlled ones.
     for (int p = 0; p < prefGroup.getPreferenceCount(); p++) {
       Preference preference = prefGroup.getPreference(p);
-      if (preference != null) {
+      if (preference == null) {
+        continue;
+      }
+      String key =
+          VerbosityPreferences.restoreToCustomVerbosityPrefKey(
+              getResources(), preference.getKey());
+      if (key != null
+          && (switchPreferenceKeyValueMap.containsKey(key)
+              || listPreferenceKeyValueMap.containsKey(key))) {
         detailedPrefs.add(preference);
       }
     }
