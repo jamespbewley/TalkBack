@@ -81,6 +81,8 @@ import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.CollectionInfoCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.CollectionItemInfoCompat;
 import com.google.android.accessibility.talkback.ActorState;
 import com.google.android.accessibility.talkback.Feedback;
 import com.google.android.accessibility.talkback.Feedback.GeminiRequest;
@@ -100,6 +102,7 @@ import com.google.android.accessibility.talkback.focusmanagement.NavigationTarge
 import com.google.android.accessibility.talkback.focusmanagement.interpreter.ScreenStateMonitor;
 import com.google.android.accessibility.talkback.gesture.GestureShortcutMapping.TalkbackAction;
 import com.google.android.accessibility.talkback.interpreters.AccessibilityFocusInterpreter;
+import com.google.android.accessibility.talkback.labeling.LabelDialogManager;
 import com.google.android.accessibility.talkback.menurules.RuleTextFormatting;
 import com.google.android.accessibility.talkback.monitor.BatteryMonitor;
 import com.google.android.accessibility.talkback.monitor.VolumeMonitor;
@@ -123,6 +126,7 @@ import com.google.android.accessibility.utils.TreeDebug;
 import com.google.android.accessibility.utils.TreeDebugRenderer;
 import com.google.android.accessibility.utils.WindowUtils;
 import com.google.android.accessibility.utils.input.CursorGranularity;
+import com.google.android.accessibility.utils.labeling.Label;
 import com.google.android.accessibility.utils.output.FeedbackItem;
 import com.google.android.accessibility.utils.output.SpeechController;
 import com.google.android.accessibility.utils.output.SpeechController.SpeakOptions;
@@ -335,6 +339,9 @@ public class GestureController {
             pipeline.returnFeedback(
                 eventId, Feedback.systemAction(GLOBAL_ACTION_KEYCODE_HEADSETHOOK));
       }
+    } else if (action.equals(service.getString(R.string.shortcut_value_magic_tap))) {
+      // HAROLD: Magic Tap (layer 4, Batch B) — call, then dictation, then media.
+      result = magicTap(eventId);
     } else if (action.equals(service.getString(R.string.shortcut_value_increase_volume))) {
       changeAccessibilityVolume(eventId, /* decrease= */ false);
     } else if (action.equals(service.getString(R.string.shortcut_value_decrease_volume))) {
@@ -343,6 +350,9 @@ public class GestureController {
       result =
           pipeline.returnFeedback(
               eventId, Feedback.systemAction(AccessibilityService.GLOBAL_ACTION_BACK));
+    } else if (action.equals(service.getString(R.string.shortcut_value_scrub_back))) {
+      // HAROLD: Scrub Back (layer 4, Batch B) — dismiss a Harold overlay first, else Back.
+      result = scrubBack(eventId);
     } else if (action.equals(service.getString(R.string.shortcut_value_home))) {
       // Dismiss overlays such as TalkBack menu, Gemini bottom sheet dialog and screen search.
       menuManager.dismissAll();
@@ -676,6 +686,12 @@ public class GestureController {
     } else if (action.equals(service.getString(R.string.shortcut_value_toggle_speech))) {
       // HAROLD: speech on/off toggle (layer 2, item 7).
       result = toggleSpeech(eventId);
+    } else if (action.equals(service.getString(R.string.shortcut_value_where_am_i))) {
+      // HAROLD: "Where am I?" (layer 4, Batch B) — window title + collection position.
+      result = whereAmI(eventId);
+    } else if (action.equals(service.getString(R.string.shortcut_value_label_focused_item))) {
+      // HAROLD: label the focused item (layer 4, Batch B).
+      result = labelFocusedItem(eventId);
     } else if (FeatureFlagReader.enableAnnounceCurrentTitle(service)
         && action.equals(service.getString(R.string.shortcut_value_announce_current_title))) {
       result =
@@ -751,6 +767,169 @@ public class GestureController {
     } catch (Exception e) {
       // Stability rule: a failed toggle logs and skips; it never blocks the event pipeline.
       LogUtils.w(LOG_TAG, "Unable to toggle speech: %s", e);
+      return false;
+    }
+  }
+
+  /**
+   * HAROLD: "Where am I?" (layer 4, Batch B). Speaks the context around the focused item —
+   * the current window title and, when the item sits in a collection, its position in the
+   * collection. The item itself is not re-read: the normal focus announcement already
+   * speaks it, and Where Am I only adds context. Fail-open: any missing piece is omitted,
+   * and if nothing can be composed the action reports failure like any other.
+   */
+  private boolean whereAmI(EventId eventId) {
+    try {
+      SpannableStringBuilder text = new SpannableStringBuilder();
+      CharSequence title = screenState.getActiveWindowTitle();
+      if (!TextUtils.isEmpty(title)) {
+        text.append(title);
+      }
+      CharSequence position =
+          getCollectionPosition(
+              accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ false));
+      if (!TextUtils.isEmpty(position)) {
+        if (text.length() > 0) {
+          text.append(". ");
+        }
+        text.append(position);
+      }
+      if (text.length() == 0) {
+        return false;
+      }
+      return pipeline.returnFeedback(
+          eventId,
+          Feedback.speech(
+              text.toString(),
+              SpeakOptions.create().setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)));
+    } catch (Exception e) {
+      // Stability rule: a failed action logs and skips; it never blocks the event pipeline.
+      LogUtils.w(LOG_TAG, "Unable to compose Where Am I: %s", e);
+      return false;
+    }
+  }
+
+  /**
+   * HAROLD: returns "Item X of Y" for a node inside a collection (list or grid), composed
+   * from the node's collection item info and the nearest ancestor's collection info, or
+   * null when the node is not in a collection or the counts are unknown.
+   */
+  private @Nullable CharSequence getCollectionPosition(
+      @Nullable AccessibilityNodeInfoCompat node) {
+    if (node == null) {
+      return null;
+    }
+    CollectionItemInfoCompat itemInfo = node.getCollectionItemInfo();
+    if (itemInfo == null) {
+      return null;
+    }
+    int rowIndex = itemInfo.getRowIndex();
+    int columnIndex = itemInfo.getColumnIndex();
+    if (rowIndex < 0 || columnIndex < 0) {
+      return null;
+    }
+    AccessibilityNodeInfoCompat ancestor = node.getParent();
+    while (ancestor != null) {
+      CollectionInfoCompat collectionInfo = ancestor.getCollectionInfo();
+      if (collectionInfo != null) {
+        int rowCount = collectionInfo.getRowCount();
+        int columnCount = collectionInfo.getColumnCount();
+        if (rowCount <= 0 || columnCount <= 0) {
+          return null;
+        }
+        int position = rowIndex * columnCount + columnIndex + 1;
+        int total = rowCount * columnCount;
+        if (position > total) {
+          return null;
+        }
+        return service.getString(R.string.template_harold_item_position, position, total);
+      }
+      ancestor = ancestor.getParent();
+    }
+    return null;
+  }
+
+  /**
+   * HAROLD: Magic Tap (layer 4, Batch B) — the gesture map's cascade, in order, all from
+   * base machinery: (a) a call is active or ringing, so the headset hook answers or ends
+   * it — the same system action the base's media control sends, and {@code
+   * isPhoneCallActive()} covers both ringing and off-hook; (b) an edit field has input
+   * focus, so dictation starts, as in the base's voice-input branch; (c) otherwise the
+   * headset hook toggles media play/pause. Camera shutter and voice-record triggers have
+   * no generic Android API, so v1 falls back to (c) there; the gap is recorded as Q5 in
+   * the layer-4 plan. Fail-open: any exception falls back to the base media-control
+   * behavior.
+   */
+  private boolean magicTap(EventId eventId) {
+    try {
+      if (service.isPhoneCallActive()) {
+        return pipeline.returnFeedback(
+            eventId, Feedback.systemAction(GLOBAL_ACTION_KEYCODE_HEADSETHOOK));
+      }
+      AccessibilityNodeInfoCompat editor = getEditTextInputFocus();
+      if (FeatureFlagReader.enableVoiceDictationShortcut(service) && editor != null) {
+        boolean result =
+            pipeline.returnFeedback(eventId, Feedback.edit(editor, TOGGLE_VOICE_DICTATION));
+        if (result) {
+          return true;
+        }
+      }
+      return pipeline.returnFeedback(
+          eventId, Feedback.systemAction(GLOBAL_ACTION_KEYCODE_HEADSETHOOK));
+    } catch (Exception e) {
+      LogUtils.w(LOG_TAG, "Magic tap failed; falling back to media control: %s", e);
+      return pipeline.returnFeedback(
+          eventId, Feedback.systemAction(GLOBAL_ACTION_KEYCODE_HEADSETHOOK));
+    }
+  }
+
+  /**
+   * HAROLD: Scrub Back (layer 4, Batch B, v1). If a Harold overlay is showing — the Harold
+   * menu or the Item Chooser — the Scrub dismisses it and goes no further; otherwise it
+   * performs the global Back action. Dialogs need no special case: Back itself dismisses
+   * them. The audit for a deeper base order found none to match — the base's Back branches
+   * are the bare global action, and its one dismissal-first precedent is the Home branch,
+   * whose menu/search dismissals this mirrors.
+   */
+  private boolean scrubBack(EventId eventId) {
+    try {
+      if (menuManager.isMenuShowing() || actorState.getSearchState().isUiVisible()) {
+        menuManager.dismissAll();
+        pipeline.returnFeedback(eventId, Feedback.universalSearch(CANCEL_SEARCH));
+        return true;
+      }
+      return pipeline.returnFeedback(
+          eventId, Feedback.systemAction(AccessibilityService.GLOBAL_ACTION_BACK));
+    } catch (Exception e) {
+      LogUtils.w(LOG_TAG, "Scrub back failed; falling back to Back: %s", e);
+      return pipeline.returnFeedback(
+          eventId, Feedback.systemAction(AccessibilityService.GLOBAL_ACTION_BACK));
+    }
+  }
+
+  /**
+   * HAROLD: opens the existing label editor for the accessibility-focused node (layer 4,
+   * Batch B), following the same flow as the labeling context-menu rule: add when the node
+   * has no label yet, edit when it has one. If focus is absent or the node cannot take a
+   * label, a brief spoken notice is all that happens.
+   */
+  private boolean labelFocusedItem(EventId eventId) {
+    try {
+      AccessibilityNodeInfoCompat node =
+          accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ false);
+      if (node == null || !actorState.getLabelManagerState().supportsLabel(node)) {
+        speak(service.getString(R.string.value_harold_nothing_to_label));
+        return true;
+      }
+      long viewLabelId = actorState.getLabelManagerState().getLabelIdForNode(node);
+      if (viewLabelId == Label.NO_ID) {
+        return LabelDialogManager.addLabel(
+            service, node.getViewIdResourceName(), /* needToRestoreFocus= */ true, pipeline);
+      }
+      return LabelDialogManager.editLabel(
+          service, viewLabelId, /* needToRestoreFocus= */ true, pipeline);
+    } catch (Exception e) {
+      LogUtils.w(LOG_TAG, "Unable to open the label editor: %s", e);
       return false;
     }
   }
