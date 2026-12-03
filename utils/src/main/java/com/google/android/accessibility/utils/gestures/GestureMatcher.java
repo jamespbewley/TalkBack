@@ -61,6 +61,8 @@ import static android.accessibilityservice.AccessibilityService.GESTURE_SWIPE_UP
 import static android.accessibilityservice.AccessibilityService.GESTURE_SWIPE_UP_AND_DOWN;
 import static android.accessibilityservice.AccessibilityService.GESTURE_SWIPE_UP_AND_LEFT;
 import static android.accessibilityservice.AccessibilityService.GESTURE_SWIPE_UP_AND_RIGHT;
+import static com.google.android.accessibility.utils.gestures.GestureManifold.GESTURE_2_FINGER_QUADRUPLE_TAP;
+import static com.google.android.accessibility.utils.gestures.GestureManifold.GESTURE_3_FINGER_QUADRUPLE_TAP;
 import static android.util.Log.ERROR;
 import static android.util.Log.VERBOSE;
 
@@ -141,12 +143,14 @@ public abstract class GestureMatcher {
     GESTURE_2_FINGER_DOUBLE_TAP_AND_HOLD,
     GESTURE_2_FINGER_TRIPLE_TAP,
     GESTURE_2_FINGER_TRIPLE_TAP_AND_HOLD,
+    GESTURE_2_FINGER_QUADRUPLE_TAP,
     GESTURE_3_FINGER_SINGLE_TAP,
     GESTURE_3_FINGER_SINGLE_TAP_AND_HOLD,
     GESTURE_3_FINGER_DOUBLE_TAP,
     GESTURE_3_FINGER_DOUBLE_TAP_AND_HOLD,
     GESTURE_3_FINGER_TRIPLE_TAP,
     GESTURE_3_FINGER_TRIPLE_TAP_AND_HOLD,
+    GESTURE_3_FINGER_QUADRUPLE_TAP,
     GESTURE_DOUBLE_TAP,
     GESTURE_DOUBLE_TAP_AND_HOLD,
     GESTURE_SWIPE_UP,
