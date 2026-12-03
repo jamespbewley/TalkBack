@@ -36,6 +36,7 @@ import com.android.talkback.TalkBackPreferencesActivity.TalkBackSubSettings;
 import com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory;
 import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.gesture.GestureShortcutMapping;
+import com.google.android.accessibility.talkback.gesture.GesturePresetManager;
 import com.google.android.accessibility.talkback.preference.PreferencesActivityUtils;
 import com.google.android.accessibility.talkback.training.TutorialInitiator;
 import com.google.android.accessibility.utils.Consumer;
@@ -175,6 +176,9 @@ public class TalkBackGestureShortcutPreferenceFragment extends TalkbackBaseFragm
         (Preference) findPreference(getString(R.string.pref_reset_gesture_settings_key));
     resetGesturePreferenceScreen.setOnPreferenceClickListener(resetGesturePreferenceClickListener);
 
+    // HAROLD (layer 4, Batch M): the gesture preset picker at the top of this page.
+    setupGesturePresetPreference(context);
+
     // Disable 2-finger swipe gestures which are reserved as 2-finger pass-through.
     if (FeatureSupport.isMultiFingerGestureSupported()) {
       String[] twoFingerPassThroughGestureSet =
@@ -229,6 +233,9 @@ public class TalkBackGestureShortcutPreferenceFragment extends TalkbackBaseFragm
     prefs.registerOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener);
     updatePreferencesOnResume();
     updatePreferencesForVibrationWatchIfNeeded();
+    // HAROLD (layer 4, Batch M): keep the preset picker truthful after edits made
+    // while this page was paused (the per-gesture activity writes directly).
+    syncGesturePresetPreference();
   }
 
   private void updatePreferencesOnResume() {
@@ -344,9 +351,122 @@ public class TalkBackGestureShortcutPreferenceFragment extends TalkbackBaseFragm
           // found. We don't need to reset the relative preferences.
           preference.updateSummaryToDefaultValue();
         }
-        prefEditor.remove(prefKey);
+      }
+      // HAROLD (layer 4, Batch M — reset completion): remove the key for BOTH gesture
+      // sets, not only the current one. A preset application writes both sets, so a
+      // one-set removal would leave the other set on the old preset while the picker
+      // reads Hybrid; Batch I's Reset Harold Settings already loops both. Since Batch
+      // M, R.array.pref_shortcut_keys covers the full TalkBackGesture key set, so
+      // this removal restores the Hybrid resource defaults for every gesture.
+      for (int set = 0; set < GesturePresetManager.NUMBER_OF_GESTURE_SETS; set++) {
+        prefEditor.remove(GestureShortcutMapping.getPrefKeyWithGestureSet(defaultKey, set));
       }
     }
+    // HAROLD (layer 4, Batch M): reset-to-defaults stamps the Hybrid preset. The
+    // Back-mode preference is removed with it (its row lives on this page, and Hybrid
+    // means its Scrub default), so the stamp is exact, not approximate; the picker is
+    // then recorded as Hybrid in the same transaction.
+    prefEditor.remove(getString(R.string.pref_harold_back_mode_key));
+    prefEditor.putString(
+        getString(R.string.pref_harold_gesture_preset_key),
+        getString(R.string.pref_harold_gesture_preset_value_hybrid));
     prefEditor.apply();
+    syncBackModePreference();
+    @Nullable
+    ListPreference presetPreference =
+        (ListPreference) findPreference(getString(R.string.pref_harold_gesture_preset_key));
+    if (presetPreference != null) {
+      String hybridValue = getString(R.string.pref_harold_gesture_preset_value_hybrid);
+      presetPreference.setValue(hybridValue);
+      presetPreference.setSummary(
+          GesturePresetManager.getPresetSummary(getContext(), hybridValue));
+    }
+  }
+
+  /**
+   * HAROLD (layer 4, Batch M): wires the gesture preset picker. Choosing a named
+   * preset applies it in full through {@link GesturePresetManager} and refreshes this
+   * page's rows from the rewritten preferences; choosing Custom only records the
+   * state — Custom is what detection reports after manual edits, not an applicable
+   * map. The row's summary is the current preset's description.
+   */
+  private void setupGesturePresetPreference(Context context) {
+    @Nullable
+    ListPreference presetPreference =
+        (ListPreference) findPreference(getString(R.string.pref_harold_gesture_preset_key));
+    if (presetPreference == null) {
+      return;
+    }
+    presetPreference.setOnPreferenceChangeListener(
+        (preference, newValue) -> {
+          String presetValue = (String) newValue;
+          if (!TextUtils.equals(
+              presetValue, getString(R.string.pref_harold_gesture_preset_value_custom))) {
+            GesturePresetManager.applyPreset(context, prefs, presetValue);
+            PreferencesActivityUtils.announceText(
+                getString(
+                    R.string.harold_announce_gesture_preset_applied,
+                    GesturePresetManager.getPresetName(context, presetValue)),
+                context);
+            syncBackModePreference();
+            int gestureSet =
+                SharedPreferencesUtils.getIntFromStringPref(
+                    prefs,
+                    getResources(),
+                    R.string.pref_gesture_set_key,
+                    R.string.pref_gesture_set_value_default);
+            updatePreferenceKey(gestureSet);
+          }
+          presetPreference.setSummary(
+              GesturePresetManager.getPresetSummary(context, presetValue));
+          return true;
+        });
+    presetPreference.setSummary(
+        GesturePresetManager.getPresetSummary(context, presetPreference.getValue()));
+  }
+
+  /**
+   * HAROLD (layer 4, Batch M): keeps the recorded preset truthful. If the current
+   * assignments no longer match the recorded preset exactly — a gesture edited by
+   * hand, on this page or in the per-gesture activity — the recorded preset becomes
+   * Custom. Runs on resume only: applying a preset happens while this page is in
+   * front and is never mistaken for a manual edit.
+   */
+  private void syncGesturePresetPreference() {
+    if (getContext() == null) {
+      return;
+    }
+    @Nullable
+    ListPreference presetPreference =
+        (ListPreference) findPreference(getString(R.string.pref_harold_gesture_preset_key));
+    if (presetPreference == null) {
+      return;
+    }
+    String detected = GesturePresetManager.detectPreset(getContext(), prefs);
+    String recorded =
+        prefs.getString(
+            getString(R.string.pref_harold_gesture_preset_key),
+            getString(R.string.pref_harold_gesture_preset_default));
+    if (!TextUtils.equals(detected, recorded)) {
+      prefs
+          .edit()
+          .putString(getString(R.string.pref_harold_gesture_preset_key), detected)
+          .apply();
+    }
+    presetPreference.setValue(detected);
+    presetPreference.setSummary(GesturePresetManager.getPresetSummary(getContext(), detected));
+  }
+
+  /** HAROLD (layer 4, Batch M): re-reads the Back-mode row after a preset wrote it. */
+  private void syncBackModePreference() {
+    @Nullable
+    ListPreference backModePreference =
+        (ListPreference) findPreference(getString(R.string.pref_harold_back_mode_key));
+    if (backModePreference != null) {
+      backModePreference.setValue(
+          prefs.getString(
+              getString(R.string.pref_harold_back_mode_key),
+              getString(R.string.pref_harold_back_mode_default)));
+    }
   }
 }
