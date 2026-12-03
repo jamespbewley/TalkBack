@@ -154,7 +154,7 @@ public enum RotorItem {
   DESCRIBE_IMAGES("describe_images", R.string.title_harold_rotor_item_describe_images, false,
       Disposition.PARTIAL, EngineBinding.NONE),
   DIRECT_TOUCH("direct_touch", R.string.title_harold_rotor_item_direct_touch, true,
-      Disposition.PARTIAL, EngineBinding.NONE),
+      Disposition.ENGINE, EngineBinding.DIRECT_TOUCH),
   NAVIGATION_STYLE("navigation_style", R.string.title_harold_rotor_item_navigation_style,
       false, Disposition.STORE, EngineBinding.NONE),
   TEXT_NAVIGATION("text_navigation", R.string.title_harold_rotor_item_text_navigation, false,
@@ -210,7 +210,8 @@ public enum RotorItem {
     GRANULARITY_WEB_EDITFIELDS,
     GRANULARITY_WEB_CHECKBOXES,
     GRANULARITY_WEB_GRAPHICS,
-    GRANULARITY_TYPO
+    GRANULARITY_TYPO,
+    DIRECT_TOUCH
   }
 
   private static final String TAG = "RotorItem";
