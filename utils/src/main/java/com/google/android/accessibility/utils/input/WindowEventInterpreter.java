@@ -1331,6 +1331,39 @@ public class WindowEventInterpreter implements WindowsDelegate, DisplayStateChan
         interpretation.getShouldAnnounceInputMethodChange());
   }
 
+  // HAROLD: Terminology remap for the system shade panes. SystemUI sets stock pane titles on
+  // its shade windows ("Notifications" for the notification shade, "Quick settings" for the
+  // quick settings shade); Harold speaks "Notification Center" and "Control Center" instead.
+  private static final String STOCK_PANE_TITLE_NOTIFICATIONS = "Notifications";
+  private static final String STOCK_PANE_TITLE_QUICK_SETTINGS = "Quick settings";
+  private static final String HAROLD_PANE_TITLE_NOTIFICATION_CENTER = "Notification Center";
+  private static final String HAROLD_PANE_TITLE_CONTROL_CENTER = "Control Center";
+
+  /**
+   * Rewrites the stock SystemUI shade pane titles to Harold's terminology. Matching is exact
+   * (after trimming) and case-insensitive, so both AOSP ("Quick settings") and OEM ("Quick
+   * Settings") capitalizations are covered. Fail-open: null, unmatched, or any error returns
+   * the original title unchanged.
+   */
+  private static @Nullable CharSequence remapSystemShadePaneTitle(
+      @Nullable CharSequence title) {
+    try {
+      if (title == null) {
+        return null;
+      }
+      String text = title.toString().trim();
+      if (text.equalsIgnoreCase(STOCK_PANE_TITLE_NOTIFICATIONS)) {
+        return HAROLD_PANE_TITLE_NOTIFICATION_CENTER;
+      }
+      if (text.equalsIgnoreCase(STOCK_PANE_TITLE_QUICK_SETTINGS)) {
+        return HAROLD_PANE_TITLE_CONTROL_CENTER;
+      }
+    } catch (RuntimeException e) {
+      // Fail open: fall through and return the original title.
+    }
+    return title;
+  }
+
   /** Returns window title for feedback. */
   public CharSequence getWindowTitleForFeedback(int windowId) {
     return getWindowTitleForFeedback(windowId, getWindowTitleInternal(windowId));
@@ -1338,6 +1371,12 @@ public class WindowEventInterpreter implements WindowsDelegate, DisplayStateChan
 
   /** Returns window title by priority: window title > application label > untitled. */
   private CharSequence getWindowTitleForFeedback(int windowId, @Nullable CharSequence title) {
+    // HAROLD: rewrite stock SystemUI shade pane titles before the title is used as feedback.
+    // Every spoken window title funnels through this method (window-change announcements via
+    // WindowInterpretation.setTitleForFeedback, and window-transition feedback via
+    // WindowsDelegate.getWindowTitle), while the cached raw titles used for pane
+    // appeared/disappeared bookkeeping stay in SystemUI's own terms.
+    title = remapSystemShadePaneTitle(title);
     if (TextUtils.isEmpty(title)) {
       // Try to fall back to application label if window title is not available.
       @Nullable Window window = windowIdToData.get(windowId);
