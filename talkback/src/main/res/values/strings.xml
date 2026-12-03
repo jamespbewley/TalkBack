@@ -1474,12 +1474,12 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
     Source: A value for announcing screen has been dimmed.
     Description: This is spoken to the user. [CHAR LIMIT="40"]
   -->
-    <string name="screen_dimmed">Screen hidden</string>
+    <string name="screen_dimmed">Screen curtain on</string>
     <!--
       Source: A value for announcing screen brightness was restored.
       Description: This is spoken to the user. [CHAR LIMIT=NONE]
     -->
-    <string name="screen_brightness_restored">Showing screen</string>
+    <string name="screen_brightness_restored">Screen curtain off</string>
 
     <!--
       Text that is temporary displayed on the screen when user chose screen dimming option. [CHAR_LIMIT=NONE]
@@ -1767,7 +1767,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
     <!-- Label for the context menu that enabling or disabling telling time. [CHAR_LIMIT=100]-->
     <string name="title_control_speak_time">Speak time</string>
     <!-- Label for the context menu containing screen search. [CHAR_LIMIT=70] -->
-    <string name="title_show_screen_search">Screen search</string>
+    <string name="title_show_screen_search">Item Chooser</string>
     <!-- Label for the context menu containing voice commands. [CHAR_LIMIT=70] -->
     <string name="title_show_voice_commands">Voice commands</string>
     <!-- Label for the context menu containing keyboard shortcuts. [CHAR_LIMIT=100] -->
