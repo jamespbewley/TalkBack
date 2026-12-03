@@ -337,6 +337,8 @@
     <string name="pref_shortcut_3finger_3tap_key">pref_shortcut_three_finger_triple_tap</string>
     <string name="pref_shortcut_3finger_4tap_key">pref_shortcut_three_finger_quadruple_tap</string>
     <string name="pref_shortcut_4finger_1tap_key">pref_shortcut_four_finger_single_tap</string>
+    <string name="pref_shortcut_4finger_1tap_top_key">pref_shortcut_four_finger_single_tap_top</string>
+    <string name="pref_shortcut_4finger_1tap_bottom_key">pref_shortcut_four_finger_single_tap_bottom</string>
     <string name="pref_shortcut_4finger_2tap_key">pref_shortcut_four_finger_double_tap</string>
     <string name="pref_shortcut_4finger_3tap_key">pref_shortcut_four_finger_triple_tap</string>
 
@@ -562,6 +564,8 @@
       <item>@string/pref_shortcut_3finger_3tap_key</item>
       <item>@string/pref_shortcut_3finger_4tap_key</item>
       <item>@string/pref_shortcut_4finger_1tap_key</item>
+      <item>@string/pref_shortcut_4finger_1tap_top_key</item>
+      <item>@string/pref_shortcut_4finger_1tap_bottom_key</item>
       <item>@string/pref_shortcut_4finger_2tap_key</item>
       <item>@string/pref_shortcut_4finger_3tap_key</item>
 
@@ -1456,7 +1460,13 @@
     <string name="pref_shortcut_4finger_swipe_down_default">@string/shortcut_value_next_window</string>
     <string name="pref_shortcut_4finger_swipe_left_default">@string/shortcut_value_prev_container</string>
     <string name="pref_shortcut_4finger_swipe_right_default">@string/shortcut_value_next_container</string>
-    <string name="pref_shortcut_4finger_1tap_default">@string/shortcut_value_practice_gestures</string>
+    <!-- Harold layer 4, Batch G: the unsplit four-finger tap's default is repointed to
+         first-in-screen. TouchInteractionMonitor substitutes the top/bottom virtual IDs
+         before dispatch, so this entry is only reached if the substitution fails; the
+         failure degrades to a defined behavior (first item), never a dead gesture. -->
+    <string name="pref_shortcut_4finger_1tap_default">@string/shortcut_value_first_in_screen</string>
+    <string name="pref_shortcut_4finger_1tap_top_default">@string/shortcut_value_first_in_screen</string>
+    <string name="pref_shortcut_4finger_1tap_bottom_default">@string/shortcut_value_last_in_screen</string>
     <string name="pref_shortcut_4finger_2tap_default">@string/shortcut_value_practice_gestures</string>
     <string name="pref_shortcut_4finger_3tap_default">@string/shortcut_value_unassigned</string>
     <string name="pref_shortcut_2finger_1tap_hold_default">@string/shortcut_long_press_talkback_exit</string>
