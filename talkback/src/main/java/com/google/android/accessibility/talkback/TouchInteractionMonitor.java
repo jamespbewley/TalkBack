@@ -67,6 +67,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import com.google.android.accessibility.talkback.PrimesController.TimerAction;
 import com.google.android.accessibility.talkback.flags.FeatureFlagReader;
 import com.google.android.accessibility.talkback.focusmanagement.FocusProcessorForTapAndTouchExploration;
+import com.google.android.accessibility.talkback.gesture.GestureShortcutMapping;
 import com.google.android.accessibility.utils.AccessibilityNodeInfoUtils;
 import com.google.android.accessibility.utils.AccessibilityServiceCompatUtils;
 import com.google.android.accessibility.utils.AccessibilityWindowInfoUtils;
@@ -923,6 +924,14 @@ public class TouchInteractionMonitor
     // Log isDefaultDisplay/gestureId/onGestureDetectedTime. The targetGestureTimeout is the current
     // time minus lastMotionEventTransmissionLatency
     Performance.getInstance().onGestureRecognized(eventId, gestureId);
+    // HAROLD (layer 4, Batch G): split the four-finger single tap by position before
+    // dispatch, so the top and bottom halves resolve through their own remappable
+    // bindings. Fail-open: any failure keeps the original event, whose mapping
+    // defaults to FIRST_IN_SCREEN.
+    if (gestureId == AccessibilityService.GESTURE_4_FINGER_SINGLE_TAP) {
+      gestureEvent = substituteFourFingerTapSplitEvent(gestureEvent);
+      gestureId = gestureEvent.getGestureId();
+    }
     if (gestureId == AccessibilityService.GESTURE_DOUBLE_TAP) {
       if (serviceHandlesDoubleTap) {
         dispatchGestureToMainThreadAndClear(gestureEvent);
@@ -949,6 +958,48 @@ public class TouchInteractionMonitor
       eventId = Performance.getInstance().onGestureEventReceived(displayId, null);
     } else {
       dispatchGestureToMainThreadAndClear(gestureEvent);
+    }
+  }
+
+  /**
+   * HAROLD (layer 4, Batch G): returns a copy of a four-finger single-tap event carrying the
+   * virtual ID for the half of the screen the tap landed in — {@link
+   * GestureShortcutMapping#GESTURE_4_FINGER_SINGLE_TAP_TOP} when the tap centroid is above
+   * the screen midline, {@link GestureShortcutMapping#GESTURE_4_FINGER_SINGLE_TAP_BOTTOM}
+   * when it is on or below it. The centroid is the mean of every pointer position in the
+   * event's MotionEvents; the midline comes from the display metrics this monitor already
+   * uses. Fail-open: on any failure the original event is returned unchanged, and its
+   * mapping (repointed to FIRST_IN_SCREEN by this batch) defines the behavior, so the
+   * gesture can degrade but never die here.
+   */
+  private AccessibilityGestureEvent substituteFourFingerTapSplitEvent(
+      AccessibilityGestureEvent gestureEvent) {
+    try {
+      List<MotionEvent> motionEvents = gestureEvent.getMotionEvents();
+      if (motionEvents == null || motionEvents.isEmpty()) {
+        return gestureEvent;
+      }
+      float ySum = 0;
+      int pointerSamples = 0;
+      for (MotionEvent motionEvent : motionEvents) {
+        for (int pointerIndex = 0; pointerIndex < motionEvent.getPointerCount(); pointerIndex++) {
+          ySum += motionEvent.getY(pointerIndex);
+          pointerSamples++;
+        }
+      }
+      if (pointerSamples == 0) {
+        return gestureEvent;
+      }
+      float centroidY = ySum / pointerSamples;
+      float midlineY = context.getResources().getDisplayMetrics().heightPixels / 2f;
+      int splitGestureId =
+          centroidY < midlineY
+              ? GestureShortcutMapping.GESTURE_4_FINGER_SINGLE_TAP_TOP
+              : GestureShortcutMapping.GESTURE_4_FINGER_SINGLE_TAP_BOTTOM;
+      return new AccessibilityGestureEvent(splitGestureId, displayId, motionEvents);
+    } catch (Exception e) {
+      // Fail open, per the batch design: the original ID keeps its mapping.
+      return gestureEvent;
     }
   }
 
