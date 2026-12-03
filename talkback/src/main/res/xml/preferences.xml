@@ -10,12 +10,11 @@
   card (Delay before Selection, Double-tap Timeout), and Reset Harold Settings.
   The photographed Activities row is omitted (plan section 4.1 #15, NOT-COVERED).
 
-  Interim sub-page targets (this batch lands before Batches J-L): Speech opens the
-  system text-to-speech settings (intent assigned in TalkBackPreferenceFragment;
-  Batch J's SpeechSettingsFragment replaces it), Braille opens the base braille
-  display settings (Batch L replaces it), Audio opens the base Sound and
-  Vibration page (Batch K replaces it). Verbosity, Commands, Rotor, Typing and
-  Quick Settings point at their shipped fragments.
+  Interim sub-page targets: Braille opens the base braille display settings
+  (Batch L replaces it) and Audio opens the base Sound and Vibration page
+  (Batch K replaces it). Speech points at Batch J's SpeechSettingsFragment;
+  Verbosity, Commands, Rotor, Typing and Quick Settings point at their shipped
+  fragments.
 -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
@@ -55,7 +54,8 @@
   <!-- Link rows. -->
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
       android:key="@string/pref_harold_speech_key"
-      android:title="@string/title_harold_speech" />
+      android:title="@string/title_harold_speech"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.SpeechSettingsFragment" />
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
       android:key="@string/pref_harold_braille_key"
       android:title="@string/title_harold_braille">
