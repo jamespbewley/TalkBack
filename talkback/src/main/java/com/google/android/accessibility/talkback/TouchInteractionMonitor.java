@@ -75,7 +75,6 @@ import com.google.android.accessibility.utils.Performance;
 import com.google.android.accessibility.utils.Performance.EventId;
 import com.google.android.accessibility.utils.Role;
 import com.google.android.accessibility.utils.SharedPreferencesUtils;
-import com.google.android.accessibility.utils.gestures.GestureConfiguration;
 import com.google.android.accessibility.utils.gestures.GestureManifold;
 import com.google.android.accessibility.utils.gestures.GestureManifold.GestureConfigProvider;
 import com.google.android.accessibility.utils.gestures.GestureMatcher.AnalyticsEventLogger;
@@ -162,7 +161,9 @@ public class TouchInteractionMonitor
   // We reduce it by 50 ms in order that touch exploration start doesn't arrive in the framework
   // after the finger has been lifted.
   // This happens because of the time overhead of IPCs.
-  private final int determineUserIntentTimeout = GestureConfiguration.DOUBLE_TAP_TIMEOUT_MS;
+  // HAROLD (layer 4, Batch I): assigned in the constructor from the Double-tap Timeout
+  // pref; the base initialized this from GestureConfiguration.DOUBLE_TAP_TIMEOUT_MS.
+  private final int determineUserIntentTimeout;
   private int typingFocusUserIntentTimeout;
   private int touchFocusUserIntentTimeout;
 
@@ -320,6 +321,19 @@ public class TouchInteractionMonitor
                 return FeatureFlagReader.gestureDoubleTapSlopMultiplier(service);
               }
 
+              // HAROLD (layer 4, Batch I): the Double-tap Timeout setting (default
+              // 0.35s). Reads the constructor's prefs parameter directly: this provider
+              // is queried while the GestureManifold is being built, before the
+              // sharedPreferences field below is assigned.
+              @Override
+              public int getDoubleTapTimeoutMillis() {
+                return SharedPreferencesUtils.getIntFromStringPref(
+                    prefs,
+                    context.getResources(),
+                    R.string.pref_harold_double_tap_timeout_key,
+                    R.string.pref_harold_double_tap_timeout_default);
+              }
+
               @Override
               public boolean getSpeedUpTouchExploreState() {
                 return FeatureFlagReader.speedUpTouchExploreState(service);
@@ -371,6 +385,16 @@ public class TouchInteractionMonitor
             - 50;
 
     LogUtils.v(LOG_TAG, "Non IME Touch focus time out value:%d", touchFocusUserIntentTimeout);
+    // HAROLD (layer 4, Batch I): the touch-exploration intent window is the same
+    // Double-tap Timeout the matchers use (the base took it from
+    // GestureConfiguration.DOUBLE_TAP_TIMEOUT_MS, the system value minus 50ms; the
+    // pref value is used as-is — the setting IS the window now).
+    determineUserIntentTimeout =
+        SharedPreferencesUtils.getIntFromStringPref(
+            prefs,
+            context.getResources(),
+            R.string.pref_harold_double_tap_timeout_key,
+            R.string.pref_harold_double_tap_timeout_default);
     requestTouchExplorationDelayed = new RequestTouchExplorationDelayed(determineUserIntentTimeout);
     DisplayMetrics metrics = context.getResources().getDisplayMetrics();
     edgeSwipeHeightPixels = metrics.ydpi / GestureUtils.CM_PER_INCH * EDGE_SWIPE_HEIGHT_CM;
