@@ -2,6 +2,17 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:key="@string/pref_category_manage_gestures_key">
+  <!-- HAROLD (layer 4, Batch M): the gesture preset picker, at the top of Commands
+       per the plan. Applying a named preset is a complete write of the
+       pref_shortcut_* key set, performed by GesturePresetManager and wired in
+       TalkBackGestureShortcutPreferenceFragment. No android:summary: the fragment
+       sets the row's summary to the current preset's description. -->
+  <ListPreference
+      android:key="@string/pref_harold_gesture_preset_key"
+      android:title="@string/title_pref_harold_gesture_preset"
+      android:defaultValue="@string/pref_harold_gesture_preset_default"
+      android:entries="@array/pref_harold_gesture_preset_entries"
+      android:entryValues="@array/pref_harold_gesture_preset_values" />
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
       android:title="@string/practice_gestures_title"
       android:key="@string/pref_practice_gestures_entry_point_key" />
