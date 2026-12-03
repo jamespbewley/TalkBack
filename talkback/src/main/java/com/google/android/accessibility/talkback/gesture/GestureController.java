@@ -859,6 +859,12 @@ public class GestureController {
    * no generic Android API, so v1 falls back to (c) there; the gap is recorded as Q5 in
    * the layer-4 plan. Fail-open: any exception falls back to the base media-control
    * behavior.
+   *
+   * <p>HAROLD (D-24): if an edit field has input focus but dictation cannot start, the
+   * tap speaks an honest failure instead of falling through to (c) — with the
+   * dictation flag off or a keyboard Harold cannot trigger, silently toggling media
+   * made the gesture look broken; it was doing a different job than the user asked
+   * for.
    */
   private boolean magicTap(EventId eventId) {
     try {
@@ -867,12 +873,18 @@ public class GestureController {
             eventId, Feedback.systemAction(GLOBAL_ACTION_KEYCODE_HEADSETHOOK));
       }
       AccessibilityNodeInfoCompat editor = getEditTextInputFocus();
-      if (FeatureFlagReader.enableVoiceDictationShortcut(service) && editor != null) {
-        boolean result =
-            pipeline.returnFeedback(eventId, Feedback.edit(editor, TOGGLE_VOICE_DICTATION));
-        if (result) {
-          return true;
+      if (editor != null) {
+        if (FeatureFlagReader.enableVoiceDictationShortcut(service)) {
+          boolean result =
+              pipeline.returnFeedback(eventId, Feedback.edit(editor, TOGGLE_VOICE_DICTATION));
+          if (result) {
+            return true;
+          }
         }
+        // HAROLD (D-24): the tap was aimed at dictation and dictation could not
+        // start — say so, and do not silently substitute media play/pause.
+        speak(service.getString(R.string.announcement_voice_input_when_gboard_not_onscreen));
+        return true;
       }
       return pipeline.returnFeedback(
           eventId, Feedback.systemAction(GLOBAL_ACTION_KEYCODE_HEADSETHOOK));
