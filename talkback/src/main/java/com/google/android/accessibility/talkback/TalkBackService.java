@@ -2188,6 +2188,11 @@ public class TalkBackService extends AccessibilityServiceCompat
     // HAROLD: lock announcements ride their own small monitor, started/stopped with the
     // ringer/screen monitor.
     keyguardLockMonitor = new KeyguardLockMonitor(this, pipeline.getFeedbackReturner());
+    // HAROLD: KeyguardLockMonitor speaks "Screen unlocked." itself on the real unlock
+    // transition, so the ringer/screen monitor must not speak its own copy of the line.
+    if (ringerModeAndScreenMonitor != null) {
+      ringerModeAndScreenMonitor.setSuppressDeviceUnlockedSpeech(true);
+    }
 
     headphoneStateMonitor = new HeadphoneStateMonitor(this);
 
