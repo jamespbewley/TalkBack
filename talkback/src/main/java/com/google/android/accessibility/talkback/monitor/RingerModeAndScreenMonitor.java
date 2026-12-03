@@ -260,8 +260,12 @@ public class RingerModeAndScreenMonitor extends SameThreadBroadcastReceiver
   }
 
   private void handleScreenOffInBackgroundThread(EventId eventId) {
-    final SpannableStringBuilder ttsText =
-        new SpannableStringBuilder(service.getString(R.string.value_screen_off));
+    // HAROLD: the base's "Screen off." line is removed (D-17) — the lock announcement
+    // belongs to KeyguardLockMonitor ("Screen locked."), and Decision 20 makes lock
+    // feedback the style's lock sound or that speech, never "Screen off." The utterance
+    // is seeded empty and carries only the ringer-state appendage below; if nothing
+    // remains, no speech is emitted (the volume beep in normal ringer mode still plays).
+    final SpannableStringBuilder ttsText = new SpannableStringBuilder();
     // Only announce ringer state if we're not in a call.
     if (isIdle()) {
       appendRingerStateAnnouncement(ttsText);
@@ -275,7 +279,7 @@ public class RingerModeAndScreenMonitor extends SameThreadBroadcastReceiver
     // Stop queued speech and events. AccessibilityEventProcessor will block new events.
     service.clearQueues();
 
-    // Speak "screen off".
+    // Speak whatever remains in ttsText (ringer state only), with the beep in normal mode.
     // REFERTO: Do not have any screen off message and any chime for Android Wear.
     if (!isWatch) {
       SpeakOptions speakOptions =
@@ -299,12 +303,13 @@ public class RingerModeAndScreenMonitor extends SameThreadBroadcastReceiver
           volume = 1.0f;
         }
         // Normally we'll play the volume beep on the ring stream.
-        pipeline.returnFeedback(
-            eventId,
-            Feedback.part()
-                .setSound(Feedback.Sound.create(R.raw.volume_beep, 1.0f, volume))
-                .speech(ttsText, speakOptions));
-      } else {
+        Feedback.Part.Builder partBuilder =
+            Feedback.part().setSound(Feedback.Sound.create(R.raw.volume_beep, 1.0f, volume));
+        if (ttsText.length() > 0) {
+          partBuilder.speech(ttsText, speakOptions);
+        }
+        pipeline.returnFeedback(eventId, partBuilder);
+      } else if (ttsText.length() > 0) {
         pipeline.returnFeedback(eventId, Feedback.speech(ttsText, speakOptions));
       }
     }
