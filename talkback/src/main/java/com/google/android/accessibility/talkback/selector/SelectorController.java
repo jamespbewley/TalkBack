@@ -99,6 +99,7 @@ import com.google.android.accessibility.talkback.monitor.VolumeMonitor;
 import com.google.android.accessibility.talkback.monitor.VolumeMonitor.VolumeChangedListener;
 import com.google.android.accessibility.talkback.preference.base.FocusDelayPrefFragment;
 import com.google.android.accessibility.talkback.preference.base.TypingFocusDelayPrefFragment;
+import com.google.android.accessibility.talkback.rotor.RotorItem;
 import com.google.android.accessibility.talkback.selector.SelectorController.Setting.DescriptionAndHint;
 import com.google.android.accessibility.talkback.utils.VerbosityPreferences;
 import com.google.android.accessibility.utils.FeatureSupport;
@@ -117,8 +118,10 @@ import com.google.common.base.Ascii;
 import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /** Class to handle changes to selector and calls from {@link GestureController}. */
@@ -625,7 +628,19 @@ public class SelectorController implements UserInputEventListener {
         // hasn't finished reloading yet.
         cachedSelectSettingGestureNames = null;
         cachedAdjustSelectedSettingGestureNames = null;
+        // HAROLD (layer 4, Batch E): the Rotor Items configuration is cached for the rotor
+        // cycle; drop the cache when the Rotor Items settings write a new configuration.
+        if (TextUtils.equals(key, context.getString(R.string.pref_harold_rotor_items_key))) {
+          cachedRotorConfiguration = null;
+        }
       };
+
+  /**
+   * HAROLD (layer 4, Batch E): the cached Rotor Items configuration backing the rotor cycle.
+   * Invalidated by {@link #sharedPreferenceChangeListener} when the user edits the Rotor
+   * Items settings, so cycle reads never re-parse the stored configuration.
+   */
+  private @Nullable RotorItem.Configuration cachedRotorConfiguration;
 
   private Setting settingToRestore;
 
@@ -1154,7 +1169,24 @@ public class SelectorController implements UserInputEventListener {
     return false;
   }
 
+  /**
+   * HAROLD (layer 4, Batch E): returns whether the rotor follows the focused item — the
+   * Rotor page's Change Rotor with Item switch (plan §4.2 #31), whose photographed default
+   * is ON. When the switch is OFF, focus movement never changes the current setting: no
+   * contextual auto-switch and no restore.
+   */
+  private boolean isChangeRotorWithItemEnabled() {
+    return prefs.getBoolean(
+        context.getString(R.string.pref_harold_change_rotor_with_item_key), /* defValue= */ true);
+  }
+
   private void switchCurrentSetting(AccessibilityNodeInfo nodeInfo) {
+    // HAROLD (layer 4, Batch E): the Change Rotor with Item gate wraps the whole contextual
+    // path, not just the Actions setting — with the switch OFF, return before any switch or
+    // restore can happen.
+    if (!isChangeRotorWithItemEnabled()) {
+      return;
+    }
     Setting currentSetting = getCurrentSetting(context, prefs);
     if (nodeInfo == null) {
       return;
@@ -1168,10 +1200,15 @@ public class SelectorController implements UserInputEventListener {
       Setting newSetting = contextualMenu.get().getSetting();
       if (newSetting != currentSetting) {
         settingToRestore = currentSetting;
+        // HAROLD (layer 4, Batch E): a contextual switch that lands on ACTIONS is announced
+        // ("Actions", plan §3 C4 / decision 9) instead of the base's silence; every other
+        // contextual switch stays silent, as in the base.
         setCurrentSetting(
             EVENT_ID_UNTRACKED,
             newSetting,
-            /* announceType= */ AnnounceType.SILENCE,
+            /* announceType= */ newSetting == ACTIONS
+                ? AnnounceType.DESCRIPTION
+                : AnnounceType.SILENCE,
             /* showOverlay= */ false);
         return;
       }
@@ -1323,14 +1360,42 @@ public class SelectorController implements UserInputEventListener {
 
   /** Returns whether the {@link Setting} is available or not. */
   private boolean allowedSetting(Setting setting, @Nullable AccessibilityNodeInfoCompat node) {
-    String preferenceKey = context.getString(setting.prefKeyResId);
-
     // Check if the SwitchPreference is on for this setting.
-    if (!prefs.getBoolean(
-        preferenceKey, context.getResources().getBoolean(setting.defaultValueResId))) {
+    if (!isSettingTurnedOnInSelectorPreferences(setting)) {
       return false;
     }
 
+    return isSettingSupportedInCurrentContext(setting, node);
+  }
+
+  /**
+   * Returns whether the SwitchPreference is on for this setting in the base selector
+   * preferences.
+   *
+   * <p>HAROLD (layer 4, Batch E): the rotor cycle no longer consults this — the Rotor Items
+   * configuration is the cycle's membership authority (see {@link #getFilteredSettings()}).
+   * Direct selection and restore keep the base behavior through {@link
+   * #allowedSetting(Setting, AccessibilityNodeInfoCompat)}.
+   */
+  private boolean isSettingTurnedOnInSelectorPreferences(Setting setting) {
+    String preferenceKey = context.getString(setting.prefKeyResId);
+    return prefs.getBoolean(
+        preferenceKey, context.getResources().getBoolean(setting.defaultValueResId));
+  }
+
+  /**
+   * Returns whether the {@link Setting} is supported by the currently focused node and the
+   * device, independent of any enable preference: web granularities need web content,
+   * ACTIONS needs a node with custom actions, table granularities need table content, and
+   * so on.
+   *
+   * <p>This is the support half of the base's {@link #allowedSetting(Setting,
+   * AccessibilityNodeInfoCompat)} check, split out unchanged so the HAROLD rotor cycle
+   * (layer 4, Batch E) can reuse the base's own support predicates with the Rotor Items
+   * configuration as its membership source.
+   */
+  private boolean isSettingSupportedInCurrentContext(
+      Setting setting, @Nullable AccessibilityNodeInfoCompat node) {
     switch (setting) {
       case LANGUAGE -> {
         return actorState.getLanguageState().allowSelectLanguage();
@@ -1430,8 +1495,20 @@ public class SelectorController implements UserInputEventListener {
   }
 
   /**
-   * Filter settings based on device and the focused node. Filter out the settings turned off by
-   * users in selector preferences.
+   * Returns the settings the cycle offers, filtered by device and by the focused node.
+   *
+   * <p>HAROLD (layer 4, Batch E): the cycle is the rotor. It offers the settings bound to
+   * the user's Rotor Items, in the user's Rotor Items order, keeping only items that are
+   * enabled there and supported in the current context (support = {@link
+   * #isSettingSupportedInCurrentContext(Setting, AccessibilityNodeInfoCompat)}, the base's
+   * own predicates). The base selector preferences no longer gate the cycle: the Rotor
+   * Items page is the membership authority, and several photographed defaults (Containers,
+   * the web granularities) are off in the legacy preferences, so consulting them here
+   * would silently drop items the user has enabled. ACTIONS is not a Rotor Item; it heads
+   * the cycle whenever the focused node supports it, matching its role as the contextual
+   * landing setting (decision 9). Settings with no Rotor Item binding (for example
+   * VERBOSITY or GRANULARITY_PARAGRAPHS) no longer appear in the cycle; they remain
+   * reachable through {@link #selectSetting} where the base offers them.
    */
   @VisibleForTesting
   ImmutableList<Setting> getFilteredSettings() {
@@ -1439,15 +1516,74 @@ public class SelectorController implements UserInputEventListener {
     @Nullable AccessibilityNodeInfoCompat node =
         accessibilityFocusMonitor.getAccessibilityFocus(false);
 
-    for (Setting setting : SELECTOR_SETTINGS) {
+    if (!hiddenSettings.contains(ACTIONS) && isSettingSupportedInCurrentContext(ACTIONS, node)) {
+      filteredSettingsBuilder.add(ACTIONS);
+    }
+
+    Set<Setting> addedSettings = new HashSet<>();
+    RotorItem.Configuration rotorConfiguration = getRotorConfiguration();
+    for (RotorItem item : rotorConfiguration.orderedItems) {
+      if (!rotorConfiguration.enabledItems.contains(item)) {
+        continue;
+      }
+      Setting setting = settingForRotorItem(item);
+      if (setting == null || !addedSettings.add(setting)) {
+        continue;
+      }
       if (hiddenSettings.contains(setting)) {
         continue;
       }
-      if (allowedSetting(setting, node)) {
+      if (isSettingSupportedInCurrentContext(setting, node)) {
         filteredSettingsBuilder.add(setting);
       }
     }
     return filteredSettingsBuilder.build();
+  }
+
+  /** Returns the cached Rotor Items configuration, loading it on first use. */
+  private RotorItem.Configuration getRotorConfiguration() {
+    RotorItem.Configuration configuration = cachedRotorConfiguration;
+    if (configuration == null) {
+      configuration = RotorItem.loadConfiguration(context);
+      cachedRotorConfiguration = configuration;
+    }
+    return configuration;
+  }
+
+  /**
+   * Returns the {@link Setting} that performs the given Rotor Item's step, or null when the
+   * item has no engine binding in 1.0 — STORE items and unbound PARTIAL items never enter
+   * the cycle (plan §4.3).
+   */
+  private static @Nullable Setting settingForRotorItem(RotorItem item) {
+    return switch (item.binding) {
+      case GRANULARITY_CHARACTERS -> Setting.GRANULARITY_CHARACTERS;
+      case GRANULARITY_WORDS -> Setting.GRANULARITY_WORDS;
+      case GRANULARITY_LINES -> Setting.GRANULARITY_LINES;
+      case SPEECH_RATE -> Setting.SPEECH_RATE;
+      case CHANGE_ACCESSIBILITY_VOLUME -> Setting.CHANGE_ACCESSIBILITY_VOLUME;
+      case AUDIO_FOCUS -> Setting.AUDIO_FOCUS;
+      case PUNCTUATION -> Setting.PUNCTUATION;
+      case LANGUAGE -> Setting.LANGUAGE;
+      case GRANULARITY_CONTAINERS -> Setting.GRANULARITY_CONTAINERS;
+      case GRANULARITY_HEADINGS -> Setting.GRANULARITY_HEADINGS;
+      case GRANULARITY_LINKS -> Setting.GRANULARITY_LINKS;
+      case GRANULARITY_CONTROLS -> Setting.GRANULARITY_CONTROLS;
+      case GRANULARITY_WEB_RADIOS -> Setting.GRANULARITY_WEB_RADIOS;
+      case GRANULARITY_WEB_TABLES -> Setting.GRANULARITY_WEB_TABLES;
+      case GRANULARITY_WEB_LISTS -> Setting.GRANULARITY_WEB_LISTS;
+      case GRANULARITY_WEB_LANDMARKS -> Setting.GRANULARITY_WEB_LANDMARKS;
+      case GRANULARITY_WEB_LISTITEMS -> Setting.GRANULARITY_WEB_LISTITEMS;
+      case GRANULARITY_SEARCH -> Setting.GRANULARITY_SEARCH;
+      case GRANULARITY_WEB_VISITED_LINKS -> Setting.GRANULARITY_WEB_VISITED_LINKS;
+      case GRANULARITY_WEB_UNVISITED_LINKS -> Setting.GRANULARITY_WEB_UNVISITED_LINKS;
+      case GRANULARITY_WEB_BUTTONS -> Setting.GRANULARITY_WEB_BUTTONS;
+      case GRANULARITY_WEB_EDITFIELDS -> Setting.GRANULARITY_WEB_EDITFIELDS;
+      case GRANULARITY_WEB_CHECKBOXES -> Setting.GRANULARITY_WEB_CHECKBOXES;
+      case GRANULARITY_WEB_GRAPHICS -> Setting.GRANULARITY_WEB_GRAPHICS;
+      case GRANULARITY_TYPO -> Setting.GRANULARITY_TYPO;
+      case NONE -> null;
+    };
   }
 
   /** Announces the quick menu item or action, and the usage hint. */
@@ -1638,7 +1774,7 @@ public class SelectorController implements UserInputEventListener {
         return;
       }
       case PUNCTUATION -> {
-        cycleSpeakPunctuationVerbosity(eventId, TalkBackAnalytics.TYPE_SELECTOR);
+        cycleSpeakPunctuationVerbosity(eventId, TalkBackAnalytics.TYPE_SELECTOR, isNext);
         return;
       }
       case FORMATTING -> {
@@ -1949,6 +2085,20 @@ public class SelectorController implements UserInputEventListener {
 
   /** Cycle the punctuation verbosity to the next value */
   public void cycleSpeakPunctuationVerbosity(EventId eventId, int triggerAction) {
+    cycleSpeakPunctuationVerbosity(eventId, triggerAction, /* isNext= */ true);
+  }
+
+  /**
+   * Cycles the punctuation verbosity one step.
+   *
+   * <p>HAROLD (layer 4, Batch E): the rotor's adjust is directional, following the value
+   * convention of this class's other value settings (speech rate, accessibility volume):
+   * the next action steps the amount of punctuation spoken down (All → Most → Some), the
+   * previous action steps it up. The two-argument form keeps the base's forward cycle for
+   * its other callers (keyboard shortcuts).
+   */
+  private void cycleSpeakPunctuationVerbosity(
+      EventId eventId, int triggerAction, boolean isNext) {
     Resources res = context.getResources();
     int punctuationLevel =
         Integer.parseInt(
@@ -1959,12 +2109,12 @@ public class SelectorController implements UserInputEventListener {
                 R.string.pref_punctuation_verbosity_default));
     analytics.onManuallyChangeSetting(
         res.getString(R.string.pref_punctuation_verbosity), triggerAction);
-    punctuationLevel++;
-    punctuationLevel %= 3;
     String[] punctuationValues =
         context.getResources().getStringArray(R.array.pref_punctuation_values);
     String[] punctuationEntries =
         context.getResources().getStringArray(R.array.pref_punctuation_entries);
+    punctuationLevel += isNext ? 1 : punctuationValues.length - 1;
+    punctuationLevel %= punctuationValues.length;
     SharedPreferencesUtils.putStringPref(
         prefs, res, R.string.pref_punctuation_verbosity, punctuationValues[punctuationLevel]);
     announceSetting(
