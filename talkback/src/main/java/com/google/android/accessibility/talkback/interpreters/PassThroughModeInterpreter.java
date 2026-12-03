@@ -30,7 +30,7 @@ import com.google.android.accessibility.utils.AccessibilityEventListener;
 import com.google.android.accessibility.utils.FeatureSupport;
 import com.google.android.accessibility.utils.Performance.EventId;
 
-/** Manages pass-through mode by specific touch explore events. */
+/** Manages pass-through mode by specific touch explore events.
  *
  * <p>HAROLD (layer 4, Batch O): this interpreter also carries the Direct Touch session
  * branch. While a session runs, touch interactions feed the session's inactivity watchdog
