@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  HAROLD LAYER 4, BATCH O: the Direct Touch Apps page (Direct Touch spec section
+  5.1). One category, populated at runtime by DirectTouchAppsFragment with one
+  checkbox per launchable app; the summary carries Harold's explanation of the
+  feature. The stored set lives under pref_harold_direct_touch_apps_key in the
+  device-protected default store, so the settings Reset sweep (Batch I) covers it.
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
+      android:key="@string/pref_harold_direct_touch_apps_category_key"
+      android:title="@string/title_harold_direct_touch_apps_category"
+      android:summary="@string/summary_harold_direct_touch_apps_category" />
+</PreferenceScreen>
