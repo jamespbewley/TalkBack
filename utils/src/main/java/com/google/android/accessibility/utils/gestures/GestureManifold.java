@@ -90,6 +90,17 @@ public class GestureManifold implements GestureMatcher.StateChangeListener {
       return (float) 1.0;
     }
 
+    /**
+     * HAROLD (layer 4, Batch I): the maximum interval, in milliseconds, between two taps for
+     * them to count as a multi-tap gesture — the settings page's Double-tap Timeout. The
+     * default returns the base's static constant, so a consumer that does not override this
+     * method reproduces base timing exactly; TouchInteractionMonitor overrides it with the
+     * user's pref (default 0.35s, plan section 4.1 #26).
+     */
+    default int getDoubleTapTimeoutMillis() {
+      return GestureConfiguration.DOUBLE_TAP_TIMEOUT_MS;
+    }
+
     default boolean getSpeedUpTouchExploreState() {
       return false;
     }
