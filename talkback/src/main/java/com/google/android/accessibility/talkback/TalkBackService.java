@@ -1604,11 +1604,18 @@ public class TalkBackService extends AccessibilityServiceCompat
       speechController.setMute(false);
     }
 
-    compositor.handleEvent(Compositor.EVENT_SPOKEN_FEEDBACK_ON, talkbackOnEventId);
-
-    // HAROLD (James, Q4): the battery level is announced right after "Harold starting".
+    // HAROLD (James, Q4; D-31): the start announcement is ONE utterance — "Harold
+    // starting, battery level 45%." When the battery monitor can supply a level, it
+    // emits the composed line (see the SERVICE_START composition in Mappers) and the
+    // plain spoken-feedback-on event is skipped, so the start line is never spoken
+    // twice. When no level is available, the event fires on its own, exactly as
+    // before.
+    boolean startLineComposed = false;
     if (batteryMonitor != null) {
-      batteryMonitor.announceLevelAtServiceStart();
+      startLineComposed = batteryMonitor.announceLevelAtServiceStart();
+    }
+    if (!startLineComposed) {
+      compositor.handleEvent(Compositor.EVENT_SPOKEN_FEEDBACK_ON, talkbackOnEventId);
     }
 
     // If the locked-boot-completed intent was fired before onServiceConnected, we queued it,
