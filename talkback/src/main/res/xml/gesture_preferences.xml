@@ -238,10 +238,15 @@
       android:key="@string/pref_category_4finger_shortcuts_key"
       android:title="@string/four_finger_gestures_title">
     <com.google.android.accessibility.talkback.preference.base.GestureListPreference
-        android:defaultValue="@string/pref_shortcut_4finger_1tap_default"
-        android:key="@string/pref_shortcut_4finger_1tap_key"
+        android:defaultValue="@string/pref_shortcut_4finger_1tap_top_default"
+        android:key="@string/pref_shortcut_4finger_1tap_top_key"
         android:summary="%s"
-        android:title="@string/title_pref_shortcut_4finger_1tap"/>
+        android:title="@string/title_pref_shortcut_4finger_1tap_top"/>
+    <com.google.android.accessibility.talkback.preference.base.GestureListPreference
+        android:defaultValue="@string/pref_shortcut_4finger_1tap_bottom_default"
+        android:key="@string/pref_shortcut_4finger_1tap_bottom_key"
+        android:summary="%s"
+        android:title="@string/title_pref_shortcut_4finger_1tap_bottom"/>
     <com.google.android.accessibility.talkback.preference.base.GestureListPreference
         android:defaultValue="@string/pref_shortcut_4finger_2tap_default"
         android:key="@string/pref_shortcut_4finger_2tap_key"
