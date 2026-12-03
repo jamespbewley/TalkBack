@@ -50,7 +50,10 @@ import java.lang.annotation.RetentionPolicy;
  * is not clearly a rotation cancels this matcher and leaves the stream to the other
  * matchers — a third finger, a finger lifting before the threshold, a long translation
  * of both fingers (a two-finger swipe), or a pinch/spread. Cancelling never consumes the
- * stream; the swipe and tap matchers are unaffected.
+ * stream; the swipe and tap matchers are unaffected. The matcher also does not CLAIM
+ * the stream (startGesture) until the rotation is discriminated (D-32): an early claim
+ * would latch the touch monitor's gesture-started flag and suppress delegation of
+ * plain two-finger swipes — on the lock screen, that delegation is the unlock.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 public class TwoFingerRotate extends GestureMatcher {
@@ -68,6 +71,12 @@ public class TwoFingerRotate extends GestureMatcher {
   // Tuning constants, named for adjustment at the device gates (plan, Batch F).
   // The accumulated twist, in degrees, that completes one rotor step.
   private static final double ROTATION_THRESHOLD_DEGREES = 45.0;
+  // HAROLD (D-32): the accumulated twist, in degrees in the instance's direction, that
+  // must be reached — with the translation and pinch guards still holding — before the
+  // matcher may claim the stream via startGesture(). Below this dead zone the motion
+  // may still be a plain two-finger swipe, which must be left unlatched so the monitor
+  // can delegate it whole (on the lock screen, that delegation IS the unlock).
+  private static final double ROTATION_START_DEAD_ZONE_DEGREES = 15.0;
   // Below this inter-pointer distance (a multiple of the touch slop) the axis angle is
   // too noisy to read; samples are skipped until the fingers separate.
   private static final int MIN_AXIS_LENGTH_SLOP_MULTIPLIER = 2;
@@ -218,13 +227,11 @@ public class TwoFingerRotate extends GestureMatcher {
     }
     currentPositions[0].set(x0, y0);
     currentPositions[1].set(x1, y1);
-    if (!gestureStarted
-        && (Math.hypot(x0 - anchorPositions[0].x, y0 - anchorPositions[0].y) >= touchSlop
-            || Math.hypot(x1 - anchorPositions[1].x, y1 - anchorPositions[1].y)
-                >= touchSlop)) {
-      gestureStarted = true;
-      startGesture(event);
-    }
+    // HAROLD (D-32): no startGesture() here. Claiming the stream at touch slop — before
+    // the pattern is discriminated — latched the monitor's gestureStarted flag and
+    // suppressed delegation of every plain two-finger swipe (fatally, the lock-screen
+    // unlock swipe). The matcher stays in STATE_CLEAR until the discrimination check
+    // below the guards.
     float axisLength = (float) Math.hypot(x1 - x0, y1 - y0);
     if (!primed) {
       // The fingers landed too close together to read an angle; prime now that they
@@ -262,6 +269,14 @@ public class TwoFingerRotate extends GestureMatcher {
       gestureMotionEventLog(VERBOSE, "Pointer separation changed too much; not a rotation.");
       cancelGesture(event);
       return;
+    }
+    // HAROLD (D-32): the pattern is now discriminated — real accumulated twist in this
+    // instance's direction past the dead zone, with the translation and pinch guards
+    // above still holding — so the matcher may finally claim the stream.
+    if (!gestureStarted
+        && accumulatedDegrees * targetDirection >= ROTATION_START_DEAD_ZONE_DEGREES) {
+      gestureStarted = true;
+      startGesture(event);
     }
     if (accumulatedDegrees * targetDirection >= ROTATION_THRESHOLD_DEGREES) {
       completeGesture(eventId, event);
