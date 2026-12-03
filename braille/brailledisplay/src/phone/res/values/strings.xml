@@ -541,11 +541,11 @@
   <!-- Braille input command: Activate home key. [CHAR_LIMIT=100]-->
   <string name="bd_cmd_global_home">Go home</string>
   <!-- Braille input command: Open notifications. [CHAR_LIMIT=100]-->
-  <string name="bd_cmd_global_notifications">Open notifications</string>
+  <string name="bd_cmd_global_notifications">Open Notification Center</string>
   <!-- Braille input command: Open recent apps. [CHAR_LIMIT=100]-->
   <string name="bd_cmd_global_recents">Open recent apps</string>
   <!-- Braille input command: Open Quick Settings. [CHAR_LIMIT=100]-->
-  <string name="bd_cmd_quick_settings">Open Quick Settings</string>
+  <string name="bd_cmd_quick_settings">Open Control Center</string>
   <!-- Braille input command: Navigate to all apps. [CHAR_LIMIT=100]-->
   <string name="bd_cmd_global_all_apps">Open all apps</string>
   <!-- TalkBack features -->
