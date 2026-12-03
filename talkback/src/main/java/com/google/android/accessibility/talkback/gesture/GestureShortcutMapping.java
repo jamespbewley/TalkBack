@@ -17,6 +17,9 @@
 package com.google.android.accessibility.talkback.gesture;
 
 import static com.google.android.accessibility.utils.gestures.GestureManifold.GESTURE_2_FINGER_QUADRUPLE_TAP;
+import static com.google.android.accessibility.utils.gestures.GestureManifold.GESTURE_2_FINGER_ROTATE_BACKWARD;
+import static com.google.android.accessibility.utils.gestures.GestureManifold.GESTURE_2_FINGER_ROTATE_FORWARD;
+import static com.google.android.accessibility.utils.gestures.GestureManifold.GESTURE_2_FINGER_SCRUB;
 import static com.google.android.accessibility.utils.gestures.GestureManifold.GESTURE_2_FINGER_SINGLE_TAP_AND_HOLD;
 import static com.google.android.accessibility.utils.gestures.GestureManifold.GESTURE_3_FINGER_QUADRUPLE_TAP;
 import static com.google.android.accessibility.utils.gestures.GestureManifold.GESTURE_FAKED_SPLIT_TYPING;
@@ -784,6 +787,28 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
       // These 2 gestures are dedicated for switching gesture set.
       return gestureSetEnabled ? context.getString(R.string.switch_gesture_set) : actionUnassigned;
     }
+    // HAROLD (layer 4, Batch F): the rotate steps and the scrub are dedicated gestures,
+    // resolved here like the gesture-set switch pair above — they have no TalkBackGesture
+    // entry and are not user-remappable. The rotate steps the selector, which is Batch
+    // E's rotor engine; clockwise (forward) is next and counterclockwise is previous
+    // (the direction convention is a device-check item — swapping these two returns
+    // reverses it).
+    if (gestureId == GESTURE_2_FINGER_ROTATE_FORWARD) {
+      return actionNextReadingMenuSetting;
+    }
+    if (gestureId == GESTURE_2_FINGER_ROTATE_BACKWARD) {
+      return context.getString(R.string.shortcut_value_select_previous_setting);
+    }
+    // The scrub is Back's default door (decision 6). The Back-mode pref gates it here,
+    // mirroring the angle door's gate in loadGestureIdToActionKeyMap (Batch B): in
+    // Angle-only mode the scrub resolves to unassigned, so the detector can fire and
+    // still do nothing. In Scrub and Both modes it resolves to the SCRUB_BACK action
+    // Batch B shipped.
+    if (gestureId == GESTURE_2_FINGER_SCRUB) {
+      return isBackModeScrubAllowed()
+          ? context.getString(R.string.shortcut_value_scrub_back)
+          : actionUnassigned;
+    }
     String action = gestureIdToActionKey.get(index).get(gestureId);
     return action == null ? actionUnassigned : action;
   }
@@ -1004,6 +1029,23 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
             context.getString(R.string.pref_harold_back_mode_key),
             context.getString(R.string.pref_harold_back_mode_default));
     return TextUtils.equals(mode, context.getString(R.string.pref_harold_back_mode_value_angle))
+        || TextUtils.equals(mode, context.getString(R.string.pref_harold_back_mode_value_both));
+  }
+
+  /**
+   * HAROLD: whether the Back-mode pref allows the Scrub door for Back (layer 4, Batch F;
+   * decision 6). The Scrub door is allowed in Scrub (the default) and Both modes. Read on
+   * every lookup — getActionKeyFromGestureId runs per completed gesture — so a mode
+   * change takes effect live, with no map reload needed. This is also the R2 fallback:
+   * if the scrub detector proves unreliable on device, Angle-only mode leaves it inert
+   * (it resolves to unassigned) without any code change.
+   */
+  private boolean isBackModeScrubAllowed() {
+    String mode =
+        prefs.getString(
+            context.getString(R.string.pref_harold_back_mode_key),
+            context.getString(R.string.pref_harold_back_mode_default));
+    return TextUtils.equals(mode, context.getString(R.string.pref_harold_back_mode_value_scrub))
         || TextUtils.equals(mode, context.getString(R.string.pref_harold_back_mode_value_both));
   }
 
