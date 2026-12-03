@@ -179,6 +179,7 @@
     <string name="pref_selector_granularity_key">pref_selector_granularity_key</string>
     <string name="pref_selector_hide_screen_key">pref_selector_hide_screen_key</string>
     <string name="pref_selector_audio_focus_key">pref_selector_audio_focus_key</string>
+    <string name="pref_selector_direct_touch_key">pref_selector_direct_touch_key</string>
     <string name="pref_selector_special_widget_index_key" translatable="false">pref_selector_special_widget_index_key</string>
     <string name="pref_selector_scroll_seq_key" translatable="false">pref_selector_scroll_seq_key </string>
     <string name="pref_selector_change_a11y_volume_key" translatable="false">pref_selector_change_a11y_volume_key </string>
@@ -635,6 +636,7 @@
     <string name="pref_show_continuous_reading_mode_dialog">pref_show_continuous_reading_mode_dialog</string>
     <string name="pref_show_voice_command_dialog">pref_show_voice_command_dialog</string>
     <string name="pref_show_pass_through_mode_dialog" translatable="false">pref_show_pass_through_mode_dialog</string>
+    <string name="pref_show_direct_touch_dialog" translatable="false">pref_show_direct_touch_dialog</string>
     <string name="pref_show_phone_permission_dialog">pref_show_phone_permission_dialog</string>
     <string name="pref_show_voice_input_download_dialog">pref_show_voice_input_download_dialog</string>
 
@@ -1325,6 +1327,7 @@
     <bool name="pref_selector_touch_focus_latency_default">false</bool>
     <bool name="pref_selector_control_telling_time_default">false</bool>
     <bool name="pref_selector_audio_focus_default">false</bool>
+    <bool name="pref_selector_direct_touch_default">true</bool>
     <bool name="pref_selector_actions_default">true</bool>
     <bool name="pref_selector_granularity_headings_default">true</bool>
     <bool name="pref_selector_granularity_words_default">true</bool>
@@ -1640,6 +1643,7 @@
     <string name="selector_granularity" translatable="false">GRANULARITY</string>
     <string name="selector_hide_screen" translatable="false" >HIDE_SCREEN</string>
     <string name="selector_audio_focus" translatable="false">AUDIO_DUCKING</string>
+    <string name="selector_direct_touch" translatable="false">DIRECT_TOUCH</string>
     <string name="selector_scroll_seq" translatable="false">SELECTOR_SCROLL_SEQ</string>
     <string name="selector_a11y_volume_change" translatable="false">SELECTOR_A11y_VOLUME_CHANGE</string>
     <string name="selector_typing_focus_latency_change" translatable="false">SELECTOR_TYPING_FOCUS_LATENCY_CHANGE</string>
