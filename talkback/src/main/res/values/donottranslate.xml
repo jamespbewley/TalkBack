@@ -1235,7 +1235,10 @@
     <string name="pref_speech_pitch_default">1.0</string>
     <string name="pref_speech_volume_default">100</string>
     <bool name="pref_screenoff_default">false</bool>
-    <bool name="pref_verbose_scroll_announcement_default">false</bool>
+    <!-- Harold (layer 4, Batch H, decision 18): scroll position is announced by
+         default, VoiceOver-style; the verbosity page's switch remains the user's
+         off switch. Base default was false. -->
+    <bool name="pref_verbose_scroll_announcement_default">true</bool>
     <bool name="pref_proximity_default">true</bool>
     <bool name="pref_show_exit_watermark_default">true</bool>
     <bool name="pref_cache_keyboard_keys_default">false</bool>
@@ -1452,10 +1455,14 @@
     <string name="pref_shortcut_2finger_swipe_down_default">@string/shortcut_value_read_from_current</string>
     <string name="pref_shortcut_2finger_swipe_left_default">@string/shortcut_value_scroll_left</string>
     <string name="pref_shortcut_2finger_swipe_right_default">@string/shortcut_value_scroll_right</string>
-    <string name="pref_shortcut_3finger_swipe_up_default">@string/shortcut_value_select_previous_setting</string>
-    <string name="pref_shortcut_3finger_swipe_down_default">@string/shortcut_value_select_next_setting</string>
-    <string name="pref_shortcut_3finger_swipe_left_default">@string/shortcut_value_select_previous_setting</string>
-    <string name="pref_shortcut_3finger_swipe_right_default">@string/shortcut_value_select_next_setting</string>
+    <!-- Harold (layer 4, Batch H, decision 18): three-finger swipes are scrolling
+         (VoiceOver method: one page per swipe), not a rotor door. Base defaults
+         cycled the selector (select previous/next setting). VoiceOver direction
+         convention: swipe up or left moves forward a page; down or right, back. -->
+    <string name="pref_shortcut_3finger_swipe_up_default">@string/shortcut_value_scroll_forward</string>
+    <string name="pref_shortcut_3finger_swipe_down_default">@string/shortcut_value_scroll_back</string>
+    <string name="pref_shortcut_3finger_swipe_left_default">@string/shortcut_value_scroll_forward</string>
+    <string name="pref_shortcut_3finger_swipe_right_default">@string/shortcut_value_scroll_back</string>
     <string name="pref_shortcut_4finger_swipe_up_default">@string/shortcut_value_previous_window</string>
     <string name="pref_shortcut_4finger_swipe_down_default">@string/shortcut_value_next_window</string>
     <string name="pref_shortcut_4finger_swipe_left_default">@string/shortcut_value_prev_container</string>
