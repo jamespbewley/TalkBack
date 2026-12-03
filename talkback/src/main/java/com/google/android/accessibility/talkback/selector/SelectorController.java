@@ -640,7 +640,7 @@ public class SelectorController implements UserInputEventListener {
    * Invalidated by {@link #sharedPreferenceChangeListener} when the user edits the Rotor
    * Items settings, so cycle reads never re-parse the stored configuration.
    */
-  private @Nullable RotorItem.Configuration cachedRotorConfiguration;
+  private RotorItem.@Nullable Configuration cachedRotorConfiguration;
 
   private Setting settingToRestore;
 
