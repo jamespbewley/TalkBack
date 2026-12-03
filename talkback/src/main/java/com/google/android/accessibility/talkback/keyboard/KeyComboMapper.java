@@ -1017,6 +1017,10 @@ public class KeyComboMapper {
    * same cascade in the same order: (a) call active or ringing → headset hook (answer or
    * end); (b) edit field focused → dictation; (c) otherwise → headset hook media
    * play/pause. Fail-open to the base media-control behavior on any exception.
+   *
+   * <p>HAROLD (D-24): parity includes the gesture dispatch's honest failure — if an
+   * edit field is focused but dictation cannot start, speak that instead of falling
+   * through to media play/pause.
    */
   private boolean magicTap(EventId eventId) {
     try {
@@ -1027,13 +1031,21 @@ public class KeyComboMapper {
             Feedback.systemAction(SystemActionPerformer.GLOBAL_ACTION_KEYCODE_HEADSETHOOK));
       }
       AccessibilityNodeInfoCompat editor = getEditTextInputFocus();
-      if (FeatureFlagReader.enableVoiceDictationShortcut(accessibilityService)
-          && editor != null) {
-        boolean result =
-            pipeline.returnFeedback(eventId, Feedback.edit(editor, TOGGLE_VOICE_DICTATION));
-        if (result) {
-          return true;
+      if (editor != null) {
+        if (FeatureFlagReader.enableVoiceDictationShortcut(accessibilityService)) {
+          boolean result =
+              pipeline.returnFeedback(eventId, Feedback.edit(editor, TOGGLE_VOICE_DICTATION));
+          if (result) {
+            return true;
+          }
         }
+        // HAROLD (D-24): the tap was aimed at dictation and dictation could not
+        // start — say so, and do not silently substitute media play/pause.
+        return pipeline.returnFeedback(
+            eventId,
+            Feedback.speech(
+                accessibilityService.getString(
+                    R.string.announcement_voice_input_when_gboard_not_onscreen)));
       }
       return pipeline.returnFeedback(
           eventId,
