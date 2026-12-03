@@ -21,6 +21,9 @@ import static com.google.android.accessibility.talkback.Feedback.ContinuousRead.
 import static com.google.android.accessibility.talkback.Feedback.ContinuousRead.Action.READ_FOCUSED_CONTENT;
 import static com.google.android.accessibility.talkback.Feedback.Focus.Action.ENSURE_ACCESSIBILITY_FOCUS_ON_SCREEN;
 import static com.google.android.accessibility.talkback.Feedback.HINT;
+import static com.google.android.accessibility.talkback.Feedback.PassThroughMode.Action.DIRECT_TOUCH_ACTIVITY;
+import static com.google.android.accessibility.talkback.Feedback.PassThroughMode.Action.DIRECT_TOUCH_AUTO_ENTER;
+import static com.google.android.accessibility.talkback.Feedback.PassThroughMode.Action.DIRECT_TOUCH_EXIT;
 import static com.google.android.accessibility.talkback.Feedback.PassThroughMode.Action.DISABLE_PASSTHROUGH;
 import static com.google.android.accessibility.talkback.Feedback.PassThroughMode.Action.STOP_TIMER;
 import static com.google.android.accessibility.talkback.Interpretation.VoiceCommand.Action.VOICE_COMMAND_UNKNOWN;
@@ -36,7 +39,6 @@ import static com.google.android.accessibility.utils.traversal.TraversalStrategy
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Rect;
-import android.os.BatteryManager;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
@@ -167,6 +169,24 @@ public final class Mappers {
           case PASS_THROUGH_INTERACTION_END -> {
             return Feedback.create(eventId, Feedback.passThroughMode(DISABLE_PASSTHROUGH).build());
           }
+          case DIRECT_TOUCH_SESSION_ACTIVITY -> {
+            // HAROLD (layer 4, Batch O): a touch interaction ended inside a Direct Touch
+            // session; the actor's watchdog restarts. The session itself is untouched.
+            return Feedback.create(eventId, Feedback.passThroughMode(DIRECT_TOUCH_ACTIVITY).build());
+          }
+          case DIRECT_TOUCH_SESSION_EXIT -> {
+            // HAROLD (layer 4, Batch O): the window watcher saw the foreground package
+            // move away from the session's app; the actor applies the exit-on-leave
+            // preference and ends the session if it is really over.
+            return Feedback.create(eventId, Feedback.passThroughMode(DIRECT_TOUCH_EXIT).build());
+          }
+          case DIRECT_TOUCH_SESSION_AUTO_ENTER -> {
+            // HAROLD (layer 4, Batch O): a new foreground package appeared with no
+            // session running; the actor enters a session if the package is in the
+            // user's Direct Touch Apps list.
+            return Feedback.create(
+                eventId, Feedback.passThroughMode(DIRECT_TOUCH_AUTO_ENTER).build());
+          }
           case ACCESSIBILITY_FOCUSED -> {
             // do nothing
           }
@@ -222,39 +242,8 @@ public final class Mappers {
       }
       boolean powerConnected = variables.powerConnected(depth);
       int batteryPercent = variables.batteryPercent(depth);
-      int pluggedType = variables.pluggedType(depth);
       @Nullable String announcement = null;
-      if (pluggedType == BatteryManager.BATTERY_PLUGGED_WIRELESS
-          || pluggedType == BatteryManager.BATTERY_PLUGGED_AC
-          || pluggedType == BatteryManager.BATTERY_PLUGGED_USB
-          || pluggedType == BatteryManager.BATTERY_PLUGGED_DOCK) {
-        // HAROLD: one of James's four charger phrases, with the battery sentence appended in
-        // the user's chosen phrasing, and the slow-charger advisory when Android reports a
-        // slow connection. AC, USB and DOCK all count as wired (James: a USB cord plugged in
-        // from a laptop is a wired charger).
-        int phraseRes;
-        if (pluggedType == BatteryManager.BATTERY_PLUGGED_WIRELESS) {
-          phraseRes =
-              powerConnected
-                  ? R.string.harold_wireless_charger_connected
-                  : R.string.harold_wireless_charger_disconnected;
-        } else {
-          phraseRes =
-              powerConnected
-                  ? R.string.harold_wired_charger_connected
-                  : R.string.harold_wired_charger_disconnected;
-        }
-        StringBuilder haroldAnnouncement = new StringBuilder(context.getString(phraseRes));
-        if (batteryPercent != BatteryMonitor.UNKNOWN_LEVEL) {
-          haroldAnnouncement.append(' ').append(haroldBatterySentence(batteryPercent));
-        }
-        if (powerConnected && variables.slowCharging(depth)) {
-          haroldAnnouncement
-              .append(' ')
-              .append(context.getString(R.string.harold_slow_charger_advisory));
-        }
-        announcement = haroldAnnouncement.toString();
-      } else if (powerConnected) {
+      if (powerConnected) {
         if (batteryPercent == BatteryMonitor.UNKNOWN_LEVEL) {
           announcement =
               context.getString(
@@ -292,44 +281,6 @@ public final class Mappers {
                       | FeedbackItem.FLAG_FORCE_FEEDBACK_EVEN_IF_AUDIO_PLAYBACK_ACTIVE);
       return Feedback.create(
           eventId, Feedback.Part.builder().speech(announcement, speakOptions).build());
-    } else if (interpretation instanceof Interpretation.BatteryLevel) {
-      // HAROLD: standalone battery announcements (100%, low tiers, service start).
-      if (variables.isPhoneCallActive(depth)) {
-        return null;
-      }
-      Interpretation.BatteryLevel batteryLevel = (Interpretation.BatteryLevel) interpretation;
-      if (batteryLevel.percent == BatteryMonitor.UNKNOWN_LEVEL) {
-        return null;
-      }
-      StringBuilder haroldAnnouncement =
-          new StringBuilder(haroldBatterySentence(batteryLevel.percent));
-      switch (batteryLevel.reason) {
-        case LOW_20 ->
-            haroldAnnouncement.append(' ').append(context.getString(R.string.value_harold_battery_low));
-        case LOW_10 ->
-            haroldAnnouncement
-                .append(' ')
-                .append(context.getString(R.string.value_harold_battery_very_low));
-        case LOW_5 ->
-            haroldAnnouncement
-                .append(' ')
-                .append(context.getString(R.string.value_harold_battery_critically_low));
-        default -> {}
-      }
-      SpeechController.SpeakOptions speakOptions =
-          SpeechController.SpeakOptions.create()
-              // The service-start announcement queues behind "Harold starting" instead of
-              // interrupting it; threshold announcements interrupt like the charger ones.
-              .setQueueMode(
-                  batteryLevel.reason == Interpretation.BatteryLevel.Reason.SERVICE_START
-                      ? SpeechController.QUEUE_MODE_QUEUE
-                      : SpeechController.QUEUE_MODE_INTERRUPT)
-              .setFlags(
-                  FeedbackItem.FLAG_NO_HISTORY
-                      | FeedbackItem.FLAG_FORCE_FEEDBACK_EVEN_IF_AUDIO_PLAYBACK_ACTIVE);
-      return Feedback.create(
-          eventId,
-          Feedback.Part.builder().speech(haroldAnnouncement.toString(), speakOptions).build());
     } else if (interpretation instanceof Interpretation.VoiceCommand) {
       return VoiceCommandMapper.handleSpeechCommand(eventId, variables, depth);
     } else if (interpretation instanceof Interpretation.DirectionNavigation) {
@@ -429,30 +380,9 @@ public final class Mappers {
   // Inner class for moderated variable access
 
   /**
-   * HAROLD: the standalone battery sentence — "Battery level 20%." or "Battery power 20%." —
-   * matching the phrasing the user picked in Harold's settings.
-   */
-  private String haroldBatterySentence(int percent) {
-    SharedPreferences prefs = SharedPreferencesUtils.getSharedPreferences(context);
-    String phrasing =
-        SharedPreferencesUtils.getStringPref(
-            prefs,
-            context.getResources(),
-            R.string.pref_harold_battery_phrasing_key,
-            R.string.pref_harold_battery_phrasing_default);
-    int templateRes =
-        "power".equals(phrasing)
-            ? R.string.template_harold_battery_power
-            : R.string.template_harold_battery_level;
-    return context.getString(templateRes, String.valueOf(percent));
-  }
-
-  /**
    * Wrapper around Event and Interpretation, to simplify variable access in mappers, and to log
    * values while reading them.
    */
-
-
   public static class Variables {
     private final Context context;
     private SharedPreferences prefs;
@@ -471,11 +401,6 @@ public final class Mappers {
       this.interpretation = interpretation;
       prefs = SharedPreferencesUtils.getSharedPreferences(context);
       this.monitors = monitors;
-    }
-
-    /** HAROLD: exposes the context so voice-command feedback can resolve Harold strings. */
-    public Context context(int depth) {
-      return context;
     }
 
     public int eventType(int depth) {
@@ -555,25 +480,6 @@ public final class Mappers {
               : BatteryMonitor.UNKNOWN_LEVEL;
       LogDepth.logVar(LOG_TAG, ++depth, "batteryPercent", batteryPercent);
       return batteryPercent;
-    }
-
-    /** HAROLD: the plug type carried by a Power interpretation (0 when unknown). */
-    public int pluggedType(int depth) {
-      int pluggedType =
-          (interpretation instanceof Interpretation.Power)
-              ? ((Interpretation.Power) interpretation).pluggedType
-              : 0;
-      LogDepth.logVar(LOG_TAG, ++depth, "pluggedType", pluggedType);
-      return pluggedType;
-    }
-
-    /** HAROLD: whether a Power interpretation reports slow charging. */
-    public boolean slowCharging(int depth) {
-      boolean slowCharging =
-          (interpretation instanceof Interpretation.Power)
-              && ((Interpretation.Power) interpretation).slowCharging;
-      LogDepth.logVar(LOG_TAG, ++depth, "slowCharging", slowCharging);
-      return slowCharging;
     }
 
     public VoiceCommand voiceCommand(int depth) {
