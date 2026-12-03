@@ -440,6 +440,15 @@ public enum TalkBackPhysicalKeyboardShortcut {
       /* KeyboardShortcut.KEYBOARD_SHORTCUT_LABEL_FOCUSED_ITEM */ 147,
       -1 /* no default key */,
       R.string.shortcut_label_focused_item),
+  // HAROLD: Direct Touch toggle (layer 4, Batch O) — the keyboard counterpart of the
+  // rotor step and the Harold-menu item, so a session can be entered and (critically)
+  // exited from a physical keyboard: key events are never passed through, so this door
+  // works mid-session (spec section 7). Ordinal 148 is the next free value after 147.
+  // No default key (-1), following TOGGLE_SPEECH.
+  DIRECT_TOUCH_TOGGLE(
+      /* KeyboardShortcut.KEYBOARD_SHORTCUT_DIRECT_TOUCH_TOGGLE */ 148,
+      -1 /* no default key */,
+      R.string.shortcut_toggle_direct_touch),
   SPEECH_VOLUME_INCREASE(
       /* KeyboardShortcut.KEYBOARD_SHORTCUT_SPEECH_VOLUME_INCREASE */ 99,
       R.string.keycombo_shortcut_global_speech_volume_increase,
