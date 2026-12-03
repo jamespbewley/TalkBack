@@ -25,6 +25,11 @@
       android:id="@+id/verbosity"
       android:orderInCategory="13"
       android:title="@string/title_pref_selector_verbosity" />
+  <!-- HAROLD: Direct Touch toggle (layer 4, Batch O) — beside Speech, above it. -->
+  <item
+      android:id="@+id/harold_direct_touch"
+      android:orderInCategory="14"
+      android:title="@string/title_harold_rotor_item_direct_touch" />
   <!-- HAROLD: Speech on/off (layer 4, Batch B2) — sits with the other feedback toggles. -->
   <item
       android:id="@+id/harold_toggle_speech"
