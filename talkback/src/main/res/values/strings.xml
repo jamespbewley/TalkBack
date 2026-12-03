@@ -281,6 +281,39 @@
     <string name="pref_harold_live_recognition_rotor_key">pref_harold_live_recognition_rotor_key</string>
     <string name="pref_harold_image_recognition_rotor_key">pref_harold_image_recognition_rotor_key</string>
     <string name="pref_harold_recognition_rotor_category_key">pref_harold_recognition_rotor_category_key</string>
+    <!-- HAROLD: Direct Touch (layer 4, Batch O). -->
+    <string name="summary_harold_rotor_item_articles_note">In web content this steps by list items; Harold has no separate articles step</string>
+    <string name="summary_harold_rotor_item_direct_touch_note">Steps turn Direct Touch on or off. While it's on, your touches go straight to the app and Harold steps back until you leave the app or turn it off.</string>
+    <string name="value_harold_direct_touch_on">Direct Touch on</string>
+    <string name="value_harold_direct_touch_off">Direct Touch off</string>
+    <string name="shortcut_toggle_direct_touch">Toggle Direct Touch</string>
+    <string name="dialog_title_direct_touch">Direct Touch</string>
+    <string name="dialog_message_direct_touch">Direct Touch hands this app your touches directly, so you use the app itself instead of exploring it with Harold. While it is on, Harold keeps reading the screen and announcing changes, but your touches go straight to the app. Leaving the app or an incoming call turns Direct Touch off. You can also turn it off any time with the rotor, the Harold menu, or the volume keys by turning Harold off and back on.</string>
+    <string name="pref_harold_direct_touch_apps_link_key">pref_harold_direct_touch_apps_link_key</string>
+    <string name="title_harold_direct_touch_apps">Direct Touch Apps</string>
+    <string name="summary_harold_direct_touch_apps">Direct Touch lets Harold hand an app your touches directly, so you use the app itself instead of exploring it.</string>
+    <string name="pref_harold_direct_touch_apps_key">pref_harold_direct_touch_apps_key</string>
+    <string name="pref_harold_direct_touch_apps_category_key">pref_harold_direct_touch_apps_category_key</string>
+    <string name="title_harold_direct_touch_apps_category">Apps</string>
+    <string name="summary_harold_direct_touch_apps_category">Choose the apps where Direct Touch turns on by itself when you open them.</string>
+    <string name="pref_harold_direct_touch_exit_on_leave_key">pref_harold_direct_touch_exit_on_leave_key</string>
+    <string name="title_pref_harold_direct_touch_exit_on_leave">Exit Direct Touch when leaving the app</string>
+    <string name="summary_pref_harold_direct_touch_exit_on_leave">When off, Direct Touch stays on when you switch apps, and only an incoming call or turning it off yourself ends it. The safety net is weaker: an app you did not choose can receive your touches directly.</string>
+    <string name="pref_harold_direct_touch_timeout_key">pref_harold_direct_touch_timeout_key</string>
+    <string name="title_pref_harold_direct_touch_timeout">Direct Touch timeout</string>
+    <string name="summary_pref_harold_direct_touch_timeout">Turns Direct Touch off after this long with no touches. A safety net if you forget it is on.</string>
+    <string-array name="pref_harold_direct_touch_timeout_entries">
+        <item>Never</item>
+        <item>1 minute</item>
+        <item>5 minutes</item>
+        <item>15 minutes</item>
+    </string-array>
+    <string-array name="pref_harold_direct_touch_timeout_values">
+        <item>never</item>
+        <item>1</item>
+        <item>5</item>
+        <item>15</item>
+    </string-array>
     <string name="harold_rotor_action_turn_on">Turn on</string>
     <string name="harold_rotor_action_turn_off">Turn off</string>
     <string name="harold_rotor_action_move_up">Move up</string>
@@ -1391,7 +1424,7 @@
     <!-- Keyboard key combination assignment for hiding or showing screen [CHAR LIMIT=80] -->
     <string name="keycombo_menu_global_hide_or_show_screen">Hide or show screen</string>
     <!-- Keyboard key combination assignment for toggling pass through once mode [CHAR LIMIT=80] -->
-    <string name="keycombo_menu_global_toggle_key_combo_pass_through_once">Pass through to system</string>
+    <string name="keycombo_menu_global_toggle_key_combo_pass_through_once">Pass one touch through</string>
     <!-- Keyboard key combination assignment for increasing speech rate [CHAR LIMIT=40]-->
     <string name="keycombo_menu_global_speech_rate_increase" translatable="false">@string/shortcut_speech_rate_increase</string>
     <!-- Keyboard key combination assignment for decreasing speech rate [CHAR LIMIT=40]-->
@@ -2227,7 +2260,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <!--Label for the shortcut that selects the previous setting [CHAR_LIMIT=100]-->
   <string name="shortcut_select_previous_setting">Previous reading control</string>
   <!--Label for the shortcut that enables pass-through [CHAR_LIMIT=NONE] -->
-  <string name="shortcut_pass_through_next">Pass through system gesture</string>
+  <string name="shortcut_pass_through_next">Pass one touch through</string>
   <!--Label for the shortcut that triggers clicking the Accessibility button -->
   <string name="shortcut_a11y_button">Accessibility shortcut</string>
   <!--Label for the shortcut that triggers long clicking the Accessibility button -->
