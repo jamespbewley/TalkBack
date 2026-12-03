@@ -3315,7 +3315,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <!-- Label for update Gboard button in voice input download dialog. [CHAR_LIMIT=NONE] -->
   <string name="label_update_gboard">Update in Google Play</string>
   <!-- Announcement for notifying user the gboard is not onscreen when triggered the voice input. [CHAR_LIMIT=NONE] -->
-  <string name="announcement_voice_input_when_gboard_not_onscreen">Show Gboard to use voice dictation</string>
+  <string name="announcement_voice_input_when_gboard_not_onscreen">Voice typing isn\'t available with this keyboard</string>
 
  <!-- Used to hint user that pass through mode is on for keyboard shortcuts. [CHAR_LIMIT=NONE] -->
  <string name="hint_pass_through_mode_on_for_keyboard_shortcuts">Ignoring next key press</string>
