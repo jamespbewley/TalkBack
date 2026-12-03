@@ -263,11 +263,28 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
         MULTI_FINGER,
         R.string.pref_shortcut_3finger_4tap_key,
         R.string.pref_shortcut_3finger_4tap_default),
+    // HAROLD (layer 4, Batch G): the unsplit four-finger tap is retired from the settings
+    // surface (gesture_preferences.xml shows the top/bottom rows below instead) and its
+    // default is repointed to FIRST_IN_SCREEN in donottranslate.xml. The entry itself
+    // stays: TouchInteractionMonitor substitutes the top/bottom virtual IDs before
+    // dispatch, and this entry is the fail-open landing if that substitution ever fails,
+    // so the gesture degrades to first-in-screen instead of dying. The diagnosis-mode
+    // override in loadGestureIdToActionKeyMap also keys off this entry.
     FOUR_FINGER_SINGLE_TAP(
         AccessibilityService.GESTURE_4_FINGER_SINGLE_TAP,
         MULTI_FINGER,
         R.string.pref_shortcut_4finger_1tap_key,
         R.string.pref_shortcut_4finger_1tap_default),
+    FOUR_FINGER_SINGLE_TAP_TOP(
+        GESTURE_4_FINGER_SINGLE_TAP_TOP,
+        MULTI_FINGER,
+        R.string.pref_shortcut_4finger_1tap_top_key,
+        R.string.pref_shortcut_4finger_1tap_top_default),
+    FOUR_FINGER_SINGLE_TAP_BOTTOM(
+        GESTURE_4_FINGER_SINGLE_TAP_BOTTOM,
+        MULTI_FINGER,
+        R.string.pref_shortcut_4finger_1tap_bottom_key,
+        R.string.pref_shortcut_4finger_1tap_bottom_default),
     FOUR_FINGER_DOUBLE_TAP(
         AccessibilityService.GESTURE_4_FINGER_DOUBLE_TAP,
         MULTI_FINGER,
@@ -600,6 +617,23 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
    * FeatureSupport#FLAG_SEND_MOTION_EVENTS} is set.
    */
   public static final int GESTURE_PASSTHROUGH = -1;
+
+  /**
+   * HAROLD (layer 4, Batch G): virtual gesture ID for a four-finger single tap whose centroid
+   * lands in the top half of the screen. No detector produces this ID: {@code
+   * TouchInteractionMonitor} substitutes it for {@link
+   * AccessibilityService#GESTURE_4_FINGER_SINGLE_TAP} before dispatch, so the tap's two halves
+   * are independently remappable through {@link TalkBackGesture#FOUR_FINGER_SINGLE_TAP_TOP}.
+   */
+  public static final int GESTURE_4_FINGER_SINGLE_TAP_TOP = -16;
+
+  /**
+   * HAROLD (layer 4, Batch G): virtual gesture ID for a four-finger single tap whose centroid
+   * lands in the bottom half of the screen. Substituted exactly like {@link
+   * #GESTURE_4_FINGER_SINGLE_TAP_TOP}; resolves through {@link
+   * TalkBackGesture#FOUR_FINGER_SINGLE_TAP_BOTTOM}.
+   */
+  public static final int GESTURE_4_FINGER_SINGLE_TAP_BOTTOM = -17;
 
   ////////////////////////////////////////////////////////////////////////////////////////////////
   // Member variables
