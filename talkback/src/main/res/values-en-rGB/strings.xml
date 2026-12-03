@@ -210,7 +210,7 @@
   <string name="keycombo_menu_global_back">Back</string>
   <string name="keycombo_menu_global_home">Home</string>
   <string name="keycombo_menu_global_recent">Recent apps</string>
-  <string name="keycombo_menu_global_notifications">Notifications</string>
+  <string name="keycombo_menu_global_notifications">Notification Center</string>
   <string name="keycombo_menu_global_play_pause_media">Play or pause media</string>
   <string name="keycombo_menu_global_scroll_forward_reading_menu">Select next reading control</string>
   <string name="keycombo_menu_global_scroll_backward_reading_menu">Select previous reading control</string>
@@ -452,8 +452,8 @@ Delays below 0.3 seconds will change double-tap to activate to two-finger tap to
   <string name="shortcut_back">Back</string>
   <string name="shortcut_home">Home</string>
   <string name="shortcut_overview">Overview</string>
-  <string name="shortcut_notifications">Notifications</string>
-  <string name="shortcut_quick_settings">Quick Settings</string>
+  <string name="shortcut_notifications">Notification Center</string>
+  <string name="shortcut_quick_settings">Control Center</string>
   <string name="shortcut_show_custom_actions">Show custom actions</string>
   <string name="shortcut_talkback_breakout">Open TalkBack menu</string>
   <string name="shortcut_pause_or_resume_feedback">Pause or resume speech</string>
@@ -583,7 +583,7 @@ Delays below 0.3 seconds will change double-tap to activate to two-finger tap to
   <string name="summary_show_keyboard_shortcuts_preferences">Open list of keyboard shortcuts</string>
   <string name="summary_talkback_preferences">Open TalkBack settings</string>
   <string name="summary_braile_display_preferences">Open braille display settings</string>
-  <string name="summary_system_actions">Go to all apps and Quick Settings</string>
+  <string name="summary_system_actions">Go to all apps and Control Center</string>
   <string name="summary_tts_settings">Open text-to-speech settings</string>
   <string name="not_editable">Not editable</string>
   <string name="not_selectable">Not selectable</string>
@@ -1059,8 +1059,8 @@ Delays below 0.3 seconds will change double-tap to activate to two-finger tap to
   <string name="system_gestures_home_text">To go to your home screen, swipe up from the bottom of your screen with two fingers.</string>
   <string name="system_gestures_overview_screen_text">To go to your recent apps, swipe up from the bottom of your screen with two fingers and hold. Then release. This takes you to the overview screen.</string>
   <string name="system_gestures_back_text">To go back, start at the left or right edge and swipe towards the middle of your screen with two fingers.</string>
-  <string name="system_gestures_open_notifications_text_for_gesture_navigation">To open notifications, swipe down from the top of the screen with two fingers.</string>
-  <string name="system_gestures_open_notifications_text_for_3_button_navigation">To open notifications, swipe down from the top of the screen with two fingers. Then you can close notifications by swiping back up with two fingers.\n\nTry it now.</string>
+  <string name="system_gestures_open_notifications_text_for_gesture_navigation">To open Notification Center, swipe down from the top of the screen with two fingers.</string>
+  <string name="system_gestures_open_notifications_text_for_3_button_navigation">To open Notification Center, swipe down from the top of the screen with two fingers. Then you can close Notification Center by swiping back up with two fingers.\n\nTry it now.</string>
   <string name="system_gestures_accessibility_shortcut_text">To open your accessibility shortcut, swipe up from the bottom of the screen with three fingers.</string>
   <string name="adjusting_volume_title">Adjust the volume</string>
   <string name="adjusting_volume_head">The volume for TalkBack speech is called the accessibility volume. It\'s adjusted separately from the media volume.\n\nTo adjust the accessibility volume:</string>
