@@ -229,7 +229,7 @@ public final class PronunciationDictionary implements SpeechTextTransformer {
     Pattern pattern =
         Pattern.compile(
             regex.toString(),
-            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     return new Snapshot(enabled, pronunciationsByLowercaseWord, pattern);
   }
 
