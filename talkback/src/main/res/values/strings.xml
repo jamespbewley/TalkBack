@@ -148,6 +148,15 @@
     <string name="harold_wireless_charger_connected">Wireless charger connected</string>
     <string name="harold_wireless_charger_disconnected">Wireless charger disconnected</string>
     <!--
+      Source: Harold generic charger announcements (D-29), spoken when the plug type
+      never arrives so no specific wired/wireless phrase can be picked. Wording
+      proposed to James ("Charger connected." + the battery sentence); pending his
+      final approval.
+      Description: These are spoken to the user. [CHAR LIMIT=NONE]
+    -->
+    <string name="harold_charger_connected">Charger connected.</string>
+    <string name="harold_charger_disconnected">Charger disconnected.</string>
+    <!--
       Source: Harold battery sentence templates, appended to charger announcements and used for
       standalone battery announcements. The user chooses "Battery level" or "Battery power"
       phrasing in settings.
