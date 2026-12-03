@@ -700,6 +700,113 @@
     <string name="title_harold_audio_auto_select_speaker">Auto-select Speaker in Call</string>
     <string name="summary_harold_audio_auto_select_speaker">During audio calls, automatically switch to the speaker when you are not holding your phone to your ear.</string>
 
+    <!-- HAROLD LAYER 4, BATCH L (Braille settings page, decision 15; plan section 4.5). -->
+    <!--
+      Source: Harold's Braille settings page, built to the photographed VoiceOver
+      Braille page (reference photos 12-13). BrailleSettingsFragment points the
+      page at the braille stack's own preference file, so rows bound to module
+      preferences (Output, Input, Word Wrap, Braille Alert Messages) write the
+      module's own storage; rows with no module preference are stored Harold
+      preferences at their photographed defaults. The inventory is recorded in
+      BATCH-L-NOTES.md.
+      Description: Shown in Harold settings. [CHAR LIMIT=NONE]
+    -->
+    <!-- Card keys (the photographed cards carry no titles). -->
+    <string name="pref_harold_braille_category_input_output_key">pref_harold_braille_category_input_output</string>
+    <string name="pref_harold_braille_category_tables_key">pref_harold_braille_category_tables</string>
+    <string name="pref_harold_braille_category_access_key">pref_harold_braille_category_access</string>
+    <string name="pref_harold_braille_category_display_key">pref_harold_braille_category_display</string>
+    <!-- Card 1: Match Input and Output Tables (stored switch; photographed default OFF —
+         the module keeps input and output codes as separate preferences with no link). -->
+    <string name="pref_harold_braille_match_tables_key">pref_harold_braille_match_tables</string>
+    <string name="title_harold_braille_match_tables">Match Input and Output Tables</string>
+    <!-- Output / Input (the module's code lists; titles are the photographed row titles). -->
+    <string name="title_harold_braille_output">Output</string>
+    <string name="title_harold_braille_input">Input</string>
+    <!-- Braille Screen Input (decision 11's name; row opens the braille keyboard's own settings). -->
+    <string name="pref_harold_braille_screen_input_key">pref_harold_braille_screen_input</string>
+    <string name="title_harold_braille_screen_input">Braille Screen Input</string>
+    <!-- Card 2: Braille Tables (row opens the module's tables screen; its summary is the
+         live preferred-table count, as photographed). -->
+    <string name="title_harold_braille_tables">Braille Tables</string>
+    <!-- Card 3: Braille Access (row opens the braille display's own settings). -->
+    <string name="pref_harold_braille_access_key">pref_harold_braille_access</string>
+    <string name="title_harold_braille_access">Braille Access</string>
+    <!-- Card 4: Translate after a Delay (stored switch; photographed default ON). -->
+    <string name="pref_harold_braille_translate_delay_key">pref_harold_braille_translate_delay</string>
+    <string name="title_harold_braille_translate_delay">Translate after a Delay</string>
+    <!-- Equations use Nemeth Code (stored switch; photographed default ON — Nemeth
+         exists in the base only as translation-table data, with no preference). -->
+    <string name="pref_harold_braille_nemeth_key">pref_harold_braille_nemeth</string>
+    <string name="title_harold_braille_nemeth">Equations use Nemeth Code</string>
+    <!-- Show Onscreen Keyboard (stored switch; photographed default OFF). -->
+    <string name="pref_harold_braille_onscreen_keyboard_key">pref_harold_braille_onscreen_keyboard</string>
+    <string name="title_harold_braille_onscreen_keyboard">Show Onscreen Keyboard</string>
+    <!-- Turn Pages when Panning (stored switch; photographed default ON). -->
+    <string name="pref_harold_braille_turn_pages_key">pref_harold_braille_turn_pages</string>
+    <string name="title_harold_braille_turn_pages">Turn Pages when Panning</string>
+    <!-- Word Wrap (bound to the module's braille_word_wrap preference; default ON in the module). -->
+    <string name="title_harold_braille_word_wrap">Word Wrap</string>
+    <!-- Text Formatting (stored switch; photographed default OFF). -->
+    <string name="pref_harold_braille_text_formatting_key">pref_harold_braille_text_formatting</string>
+    <string name="title_harold_braille_text_formatting">Text Formatting</string>
+    <!-- Use Underline Cursor (stored switch; photographed default OFF). -->
+    <string name="pref_harold_braille_underline_cursor_key">pref_harold_braille_underline_cursor</string>
+    <string name="title_harold_braille_underline_cursor">Use Underline Cursor</string>
+    <!-- Cursor Routing (stored list; photographed default "Snap to Print Text"; the
+         two-value ladder is a Harold-side choice, the photos fix only the default). -->
+    <string name="pref_harold_braille_cursor_routing_key">pref_harold_braille_cursor_routing</string>
+    <string name="title_harold_braille_cursor_routing">Cursor Routing</string>
+    <string name="entry_harold_braille_cursor_routing_snap">Snap to Print Text</string>
+    <string name="entry_harold_braille_cursor_routing_off">Off</string>
+    <string name="pref_harold_braille_value_snap_to_print_text" translatable="false">snap_to_print_text</string>
+    <string name="pref_harold_braille_value_off" translatable="false">off</string>
+    <string-array name="pref_harold_braille_cursor_routing_entries">
+      <item>@string/entry_harold_braille_cursor_routing_snap</item>
+      <item>@string/entry_harold_braille_cursor_routing_off</item>
+    </string-array>
+    <string-array name="pref_harold_braille_cursor_routing_values">
+      <item>@string/pref_harold_braille_value_snap_to_print_text</item>
+      <item>@string/pref_harold_braille_value_off</item>
+    </string-array>
+    <string name="pref_harold_braille_cursor_routing_default">@string/pref_harold_braille_value_snap_to_print_text</string>
+    <!-- Braille Alert Messages (bound to the module's timed-message-duration list;
+         the module's value vocabulary is Short / Medium / Long — see BATCH-L-NOTES.md). -->
+    <string name="title_harold_braille_alert_messages">Braille Alert Messages</string>
+    <!-- Ignore Chord Duration (stored list; photographed default "0.3s"; the ladder
+         is a Harold-side choice, the photos fix only the default). -->
+    <string name="pref_harold_braille_ignore_chord_key">pref_harold_braille_ignore_chord</string>
+    <string name="title_harold_braille_ignore_chord">Ignore Chord Duration</string>
+    <string name="entry_harold_braille_chord_01">0.1s</string>
+    <string name="entry_harold_braille_chord_02">0.2s</string>
+    <string name="entry_harold_braille_chord_03">0.3s</string>
+    <string name="entry_harold_braille_chord_04">0.4s</string>
+    <string name="entry_harold_braille_chord_05">0.5s</string>
+    <string name="pref_harold_braille_value_chord_01" translatable="false">0.1</string>
+    <string name="pref_harold_braille_value_chord_02" translatable="false">0.2</string>
+    <string name="pref_harold_braille_value_chord_03" translatable="false">0.3</string>
+    <string name="pref_harold_braille_value_chord_04" translatable="false">0.4</string>
+    <string name="pref_harold_braille_value_chord_05" translatable="false">0.5</string>
+    <string-array name="pref_harold_braille_ignore_chord_entries">
+      <item>@string/entry_harold_braille_chord_01</item>
+      <item>@string/entry_harold_braille_chord_02</item>
+      <item>@string/entry_harold_braille_chord_03</item>
+      <item>@string/entry_harold_braille_chord_04</item>
+      <item>@string/entry_harold_braille_chord_05</item>
+    </string-array>
+    <string-array name="pref_harold_braille_ignore_chord_values">
+      <item>@string/pref_harold_braille_value_chord_01</item>
+      <item>@string/pref_harold_braille_value_chord_02</item>
+      <item>@string/pref_harold_braille_value_chord_03</item>
+      <item>@string/pref_harold_braille_value_chord_04</item>
+      <item>@string/pref_harold_braille_value_chord_05</item>
+    </string-array>
+    <string name="pref_harold_braille_ignore_chord_default">@string/pref_harold_braille_value_chord_03</string>
+    <!-- Auto Advance Duration (row opens the module's auto-scroll screen; its summary
+         is the live module value). -->
+    <string name="pref_harold_braille_auto_advance_key">pref_harold_braille_auto_advance</string>
+    <string name="title_harold_braille_auto_advance">Auto Advance Duration</string>
+
   <!-- Template for language options menu item-->
   <string name="template_language_options_menu_item"><xliff:g id="language">%1$s</xliff:g> (<xliff:g id="country">%2$s</xliff:g>)</string>
 
