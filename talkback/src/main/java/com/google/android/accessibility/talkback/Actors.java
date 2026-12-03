@@ -628,6 +628,14 @@ class Actors {
         case STOP_TIMER -> passThroughModeActor.cancelPassThroughGuardTimer();
         case LOCK_PASS_THROUGH ->
             passThroughModeActor.lockTouchExplorePassThrough(passThroughMode.region());
+        // HAROLD (layer 4, Batch O): Direct Touch session control. All session state,
+        // announcements, the watchdog, and the Braille-IME contention rule live in
+        // PassThroughModeActor; these cases only route.
+        case DIRECT_TOUCH_TOGGLE -> passThroughModeActor.toggleDirectTouchSession();
+        case DIRECT_TOUCH_ENTER -> passThroughModeActor.enterDirectTouchSession(false);
+        case DIRECT_TOUCH_AUTO_ENTER -> passThroughModeActor.enterDirectTouchSession(true);
+        case DIRECT_TOUCH_EXIT -> passThroughModeActor.exitDirectTouchSessionIfLeavingApp();
+        case DIRECT_TOUCH_ACTIVITY -> passThroughModeActor.onDirectTouchActivity();
         default -> {}
       }
     }
