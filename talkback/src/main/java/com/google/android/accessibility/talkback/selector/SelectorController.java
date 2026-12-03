@@ -654,6 +654,16 @@ public class SelectorController implements UserInputEventListener {
 
   private Setting settingToRestore;
 
+  /**
+   * HAROLD (layer 4, Batch N): the setting that was current before the Edit rotor
+   * auto-selection landed on the current editable text field, or null when no Edit rotor
+   * auto-selection is outstanding. Kept separate from {@link #settingToRestore}: the
+   * contextual settings and selection mode own that field, and the Edit rotor must only
+   * ever restore a selection it made itself — never one the user or another contextual
+   * setting made.
+   */
+  private @Nullable Setting haroldEditRotorSettingToRestore;
+
   private final VolumeMonitor volumeMonitor;
 
   /**
@@ -1190,7 +1200,101 @@ public class SelectorController implements UserInputEventListener {
         context.getString(R.string.pref_harold_change_rotor_with_item_key), /* defValue= */ true);
   }
 
+  /**
+   * HAROLD (layer 4, Batch N): returns whether the Edit rotor auto-selection is enabled —
+   * the Rotor page's Use Edit Rotor in Text Fields switch (plan §4.2 #32, Batch D), whose
+   * photographed default is OFF. Read live per focus change, so toggling the switch takes
+   * effect on the next focus landing without a restart.
+   */
+  private boolean isUseEditRotorEnabled() {
+    return prefs.getBoolean(
+        context.getString(R.string.pref_harold_use_edit_rotor_key), /* defValue= */ false);
+  }
+
+  /**
+   * HAROLD (layer 4, Batch N): the Edit rotor auto-switch (decision 19b). When accessibility
+   * focus lands on an editable text field and the Use Edit Rotor switch is ON, the current
+   * setting becomes {@link Setting#GRANULARITY_CHARACTERS} — the setting the base itself
+   * selects for edit contexts (see {@link #editTextOrSelectableTextSelected}) and the entry
+   * point of the edit family (characters / words / lines movement by swipe, with selection
+   * and the editing actions left to the base's selection mode and editing menu, untouched
+   * per plan §4.2 #32). The setting that was current before the landing is remembered in
+   * {@link #haroldEditRotorSettingToRestore} and restored when focus leaves editable text,
+   * but only if the user has not moved the rotor themselves in the meantime. Moving from
+   * one editable field to another keeps the original restore target. With the switch OFF
+   * this method changes nothing, except that an already-outstanding auto-selection is
+   * still unwound when focus leaves editable text, so toggling the switch off mid-field
+   * never strands the rotor on Characters.
+   *
+   * <p>A node counts as editable when the base's own editing-actions predicate does —
+   * {@link AccessibilityFocusMonitor#getNodeForEditingActions}, the same test {@link
+   * TypoGranularity} uses — which covers the edit text itself and the keyboard-focused
+   * case where the editing node is the input-focused field behind the IME.
+   */
+  private void applyHaroldEditRotorOnFocusChange(AccessibilityNodeInfoCompat node) {
+    if (accessibilityFocusMonitor.getNodeForEditingActions(node) == null) {
+      restoreHaroldEditRotorSettingIfNeeded();
+      return;
+    }
+    if (!isUseEditRotorEnabled()) {
+      return;
+    }
+    Setting currentSetting = getCurrentSetting(context, prefs);
+    if (haroldEditRotorSettingToRestore != null || currentSetting == GRANULARITY_CHARACTERS) {
+      // Either an auto-selection is already outstanding (keep its original restore
+      // target), or the user is already on Characters by their own choice (nothing to
+      // select, and nothing of ours to restore later).
+      return;
+    }
+    haroldEditRotorSettingToRestore = currentSetting;
+    setCurrentSetting(
+        EVENT_ID_UNTRACKED,
+        GRANULARITY_CHARACTERS,
+        /* announceType= */ AnnounceType.SILENCE,
+        /* showOverlay= */ false);
+  }
+
+  /**
+   * HAROLD (layer 4, Batch N): unwinds an outstanding Edit rotor auto-selection when focus
+   * leaves editable text, mirroring {@link #restoreSetting()}: the remembered setting is
+   * restored if it is still allowed, otherwise the first available setting is selected.
+   * If the user changed the setting while in the field, their choice stands and only the
+   * remembered target is discarded.
+   */
+  private void restoreHaroldEditRotorSettingIfNeeded() {
+    Setting settingToRestore = haroldEditRotorSettingToRestore;
+    if (settingToRestore == null) {
+      return;
+    }
+    haroldEditRotorSettingToRestore = null;
+    if (getCurrentSetting(context, prefs) != GRANULARITY_CHARACTERS) {
+      return;
+    }
+    if (allowedSetting(settingToRestore)) {
+      setCurrentSetting(
+          EVENT_ID_UNTRACKED,
+          settingToRestore,
+          /* announceType= */ AnnounceType.SILENCE,
+          /* showOverlay= */ false);
+    } else {
+      selectFirstAvailableSetting();
+    }
+  }
+
   private void switchCurrentSetting(AccessibilityNodeInfo nodeInfo) {
+    // HAROLD (layer 4, Batch N): the Edit rotor is governed by its own switch (Use Edit
+    // Rotor in Text Fields, default OFF), so it is handled before — and independently
+    // of — the Change Rotor with Item gate below; that gate's behavior is unchanged.
+    // Fail-open: any failure here leaves the current setting untouched, and the base
+    // contextual handling below runs exactly as before.
+    if (nodeInfo != null) {
+      try {
+        applyHaroldEditRotorOnFocusChange(AccessibilityNodeInfoCompat.wrap(nodeInfo));
+      } catch (Exception e) {
+        LogUtils.e(
+            TAG, e, "Harold Edit rotor auto-switch failed; the rotor setting is unchanged.");
+      }
+    }
     // HAROLD (layer 4, Batch E): the Change Rotor with Item gate wraps the whole contextual
     // path, not just the Actions setting — with the switch OFF, return before any switch or
     // restore can happen.
