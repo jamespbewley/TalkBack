@@ -3,11 +3,16 @@ apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply from: "../shared.gradle"
 
 dependencies {
-    implementation project(':proguard')
+    implementation files(rootProject.file('proguard/prebuilt/proguard-annotations.jar'))
     implementation project(':utils')
     implementation project(':brailleime')
     implementation project(':brailleinterfaces')
     implementation project(':brailledisplay')
+    // HAROLD (layer 4, Batch L): BrailleSettingsFragment wires the Braille page to
+    // the braille stack's own preference accessors (BrailleUserPreferences /
+    // BraillePreferenceUtils in :braillecommon), which no existing dependency
+    // exposes to this module's compile classpath.
+    implementation project(':braillecommon')
     implementation project(':materialflags')
     implementation project(':materialpreference')
 }
