@@ -283,7 +283,7 @@
     <string name="pref_harold_recognition_rotor_category_key">pref_harold_recognition_rotor_category_key</string>
     <!-- HAROLD: Direct Touch (layer 4, Batch O). -->
     <string name="summary_harold_rotor_item_articles_note">In web content this steps by list items; Harold has no separate articles step</string>
-    <string name="summary_harold_rotor_item_direct_touch_note">Steps turn Direct Touch on or off. While it's on, your touches go straight to the app and Harold steps back until you leave the app or turn it off.</string>
+    <string name="summary_harold_rotor_item_direct_touch_note">Steps turn Direct Touch on or off. While it\'s on, your touches go straight to the app and Harold steps back until you leave the app or turn it off.</string>
     <string name="value_harold_direct_touch_on">Direct Touch on</string>
     <string name="value_harold_direct_touch_off">Direct Touch off</string>
     <string name="shortcut_toggle_direct_touch">Toggle Direct Touch</string>
