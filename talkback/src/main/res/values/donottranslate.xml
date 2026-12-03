@@ -555,11 +555,20 @@
       <item>@string/pref_shortcut_left_and_down_key</item>
       <item>@string/pref_shortcut_left_and_up_key</item>
 
+      <!-- HAROLD (layer 4, Batch M): the four TalkBackGesture enum keys the base
+           array omitted. With them, this array equals the enum's key set exactly,
+           so every consumer that iterates it (both resets, the developer-options
+           unassign scan, the legacy selector cleanup, isAnyGestureChanged) covers
+           the full gesture set. -->
+      <item>@string/pref_shortcut_1finger_2tap_key</item>
+      <item>@string/pref_shortcut_1finger_2tap_hold_key</item>
       <item>@string/pref_shortcut_2finger_1tap_key</item>
+      <item>@string/pref_shortcut_2finger_1tap_hold_key</item>
       <item>@string/pref_shortcut_2finger_2tap_key</item>
       <item>@string/pref_shortcut_2finger_3tap_key</item>
       <item>@string/pref_shortcut_2finger_4tap_key</item>
       <item>@string/pref_shortcut_3finger_1tap_key</item>
+      <item>@string/pref_shortcut_3finger_1tap_hold_key</item>
       <item>@string/pref_shortcut_3finger_2tap_key</item>
       <item>@string/pref_shortcut_3finger_3tap_key</item>
       <item>@string/pref_shortcut_3finger_4tap_key</item>
