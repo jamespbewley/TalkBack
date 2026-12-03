@@ -182,6 +182,25 @@
     <string name="value_harold_speech_off">Speech off</string>
     <string name="shortcut_value_toggle_speech">toggle_speech</string>
     <string name="shortcut_toggle_speech">Toggle speech</string>
+    <!-- HAROLD LAYER 4, BATCH B: action keys and labels for the new actions (Where Am I,
+      Magic Tap, Scrub Back, label focused item), the Where-Am-I list-position template,
+      the nothing-to-label notice, and the Back-mode preference (Scrub / Angle / Both,
+      default Scrub; the settings row that writes it lands in Batch I). -->
+    <string name="shortcut_value_where_am_i">where_am_i</string>
+    <string name="shortcut_where_am_i">Where am I</string>
+    <string name="shortcut_value_magic_tap">magic_tap</string>
+    <string name="shortcut_magic_tap">Magic Tap</string>
+    <string name="shortcut_value_scrub_back">scrub_back</string>
+    <string name="shortcut_scrub_back">Scrub (Back)</string>
+    <string name="shortcut_value_label_focused_item">label_focused_item</string>
+    <string name="shortcut_label_focused_item">Add or edit label</string>
+    <string name="template_harold_item_position">Item <xliff:g id="position" example="3">%1$d</xliff:g> of <xliff:g id="count" example="12">%2$d</xliff:g></string>
+    <string name="value_harold_nothing_to_label">Nothing to label</string>
+    <string name="pref_harold_back_mode_key">pref_harold_back_mode_key</string>
+    <string name="pref_harold_back_mode_default">scrub</string>
+    <string name="pref_harold_back_mode_value_scrub">scrub</string>
+    <string name="pref_harold_back_mode_value_angle">angle</string>
+    <string name="pref_harold_back_mode_value_both">both</string>
     <!--
       Source: Harold fingerprint sensor location guidance, spoken on the lock screen for devices
       with in-screen fingerprint sensors. Descriptions fixed by James.
