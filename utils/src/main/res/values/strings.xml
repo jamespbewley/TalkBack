@@ -145,7 +145,7 @@
         Description: This is spoken to the user. [CHAR LIMIT=NONE]
     -->
     <!-- TODO: This template is used by both ScrollFeedbackManager and Compositor, clean up dependency if we move this string. -->
-    <string name="template_scroll_from_count">Showing item <xliff:g id="from_index">%1$d</xliff:g> of <xliff:g id="total_count">%2$d</xliff:g>.</string>
+    <string name="template_scroll_from_count">Rows <xliff:g id="from_index">%1$d</xliff:g> of <xliff:g id="total_count">%2$d</xliff:g></string>
     <!--
         Source: An utterance template for announcing the visible page inside a view pager.
         This is used if the view pager's current page does not have a content description.
