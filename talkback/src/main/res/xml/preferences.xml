@@ -1,132 +1,187 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  HAROLD LAYER 4, BATCH I: Harold's main settings page, rebuilt to decision 13 —
+  the photographed VoiceOver main settings page layout (reference photos 9, 33-34,
+  36, 39-44; plan section 4.1), with Harold's name and wording. Structure: master
+  card (state row, caption, Learn more, What's new), Practice/Tutorial card,
+  Speaking Rate slider, the five link rows (Speech, Braille, Harold Recognition,
+  Verbosity, Audio), Commands/Rotor/Typing/Quick Settings, Navigation Style,
+  Navigate Images, the Text section, the Cursor section, Caption Panel, the timing
+  card (Delay before Selection, Double-tap Timeout), and Reset Harold Settings.
+  The photographed Activities row is omitted (plan section 4.1 #15, NOT-COVERED).
 
+  Interim sub-page targets (this batch lands before Batches J-L): Speech opens the
+  system text-to-speech settings (intent assigned in TalkBackPreferenceFragment;
+  Batch J's SpeechSettingsFragment replaces it), Braille opens the base braille
+  display settings (Batch L replaces it), Audio opens the base Sound and
+  Vibration page (Batch K replaces it). Verbosity, Commands, Rotor, Typing and
+  Quick Settings point at their shipped fragments.
+-->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+  <!-- Master card: service state row, caption, and the two help links. -->
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-      android:key="@string/pref_survey_setting_entry_point_key"
-      android:title="@string/survey_setting_title" />
+      android:key="@string/pref_harold_master_key"
+      android:title="@string/title_harold_master" />
+  <com.google.android.accessibility.talkback.preference.base.AccessibilityFooterPreference
+      android:key="@string/pref_harold_master_caption_key"
+      android:title="@string/summary_harold_master_caption"
+      android:selectable="false" />
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-      android:key="@string/pref_new_feature_in_talkback_entry_point_key"
-      android:title="@string/new_feature_in_talkback_title" />
+      android:key="@string/pref_harold_learn_more_key"
+      android:title="@string/title_harold_learn_more"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.TutorialAndHelpFragment" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_whats_new_key"
+      android:title="@string/title_harold_whats_new" />
+
+  <!-- Practice / Tutorial card. Intents are assigned in TalkBackPreferenceFragment. -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_practice_gestures_entry_point_key"
+      android:title="@string/title_harold_practice" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_tutorial_key"
+      android:title="@string/title_harold_tutorial" />
+
+  <!-- Speaking Rate. Wired in TalkBackPreferenceFragment (the SoundAndVibrationFragment
+       pattern): the slider's int key mirrors the float speech-rate pref. -->
+  <com.google.android.accessibility.talkback.preference.base.SpeechRatePreference
+      android:defaultValue="@integer/pref_speech_rate_default_int"
+      android:key="@string/pref_speech_rate_seekbar_key_int"
+      android:title="@string/title_harold_speaking_rate"
+      android:summary="@string/summary_harold_speaking_rate_hint" />
+
+  <!-- Link rows. -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_speech_key"
+      android:title="@string/title_harold_speech" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_braille_key"
+      android:title="@string/title_harold_braille">
+    <intent
+        android:targetPackage="@string/app_id"
+        android:targetClass="com.google.android.accessibility.braille.brailledisplay.settings.BrailleDisplaySettingsActivity" />
+  </com.google.android.accessibility.material.preference.AccessibilitySuitePreference>
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_recognition_key"
+      android:title="@string/title_harold_recognition"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.HaroldRecognitionFragment" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_verbosity_key"
+      android:title="@string/pref_verbosity_title"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.VerbosityPrefFragment" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_sound_and_vibration_key"
+      android:title="@string/title_harold_audio"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.SoundAndVibrationFragment" />
+
+  <!-- Commands card. -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_category_manage_gestures_key"
+      android:title="@string/title_harold_commands"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.TalkBackGestureShortcutPreferenceFragment" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_rotor_settings_key"
+      android:title="@string/title_pref_harold_rotor"
+      android:summary="@string/summary_pref_harold_rotor"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.RotorSettingsFragment" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_on_screen_keyboard_key"
+      android:title="@string/title_harold_typing"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.OnScreenKeyboardFragment" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_quick_settings_key"
+      android:title="@string/title_harold_quick_settings"
+      android:summary="@string/summary_harold_quick_settings_caption"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.RotorItemsFragment" />
+
+  <!-- Navigation card. Both rows are stored prefs in 1.0 (plan section 4.1 #18/#19). -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
+      android:defaultValue="@string/pref_harold_navigation_style_default"
+      android:dialogTitle="@string/title_harold_navigation_style"
+      android:entries="@array/pref_harold_navigation_style_entries"
+      android:entryValues="@array/pref_harold_navigation_style_values"
+      android:key="@string/pref_harold_navigation_style_key"
+      android:summary="%s"
+      android:title="@string/title_harold_navigation_style" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
+      android:defaultValue="@string/pref_harold_navigate_images_default"
+      android:dialogTitle="@string/title_harold_navigate_images"
+      android:entries="@array/pref_harold_navigate_images_entries"
+      android:entryValues="@array/pref_harold_navigate_images_values"
+      android:key="@string/pref_harold_navigate_images_key"
+      android:summary="%s"
+      android:title="@string/title_harold_navigate_images" />
+
+  <!-- Text section. Stored prefs in 1.0 (plan section 4.1 #20/#21). -->
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
-      android:key="@string/pref_category_audio_key"
-      android:title="@string/title_pref_category_audio">
+      android:key="@string/pref_harold_section_text_key"
+      android:title="@string/title_harold_section_text">
     <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
-        android:defaultValue="@string/pref_speech_volume_default"
-        android:dialogTitle="@string/title_pref_speech_volume"
-        android:entries="@array/pref_speech_volume_entries"
-        android:entryValues="@array/pref_speech_volume_values"
-        android:key="@string/pref_speech_volume_key"
+        android:defaultValue="@string/pref_harold_text_exploration_default"
+        android:dialogTitle="@string/title_harold_text_exploration"
+        android:entries="@array/pref_harold_text_exploration_entries"
+        android:entryValues="@array/pref_harold_text_exploration_values"
+        android:key="@string/pref_harold_text_exploration_key"
         android:summary="%s"
-        android:title="@string/title_pref_speech_volume" />
+        android:title="@string/title_harold_text_exploration" />
     <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
-        android:defaultValue="@string/pref_speech_rate_default"
-        android:dialogTitle="@string/title_pref_speech_rate"
-        android:entries="@array/pref_speech_rate_entries"
-        android:entryValues="@array/pref_speech_rate_values"
-        android:key="@string/pref_speech_rate_key"
-        android:summary="@string/summary_pref_speech_rate"
-        android:title="@string/title_pref_speech_rate" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:key="@string/pref_tts_settings_key"
-        android:title="@string/tts_preferences_title" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.VerbosityPrefFragment"
-        android:key="@string/pref_verbosity_key"
-        android:title="@string/pref_verbosity_title" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.AutomaticDescriptionsFragment"
-        android:key="@string/pref_auto_image_captioning_key"
-        android:summary="@string/summary_pref_auto_image_captioning"
-        android:title="@string/title_pref_auto_image_captioning"/>
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.SoundAndVibrationFragment"
-        android:key="@string/pref_sound_and_vibration_key"
-        android:title="@string/title_pref_sound_and_vibration" />
+        android:defaultValue="@string/pref_harold_text_navigation_default"
+        android:dialogTitle="@string/title_harold_text_navigation"
+        android:entries="@array/pref_harold_text_navigation_entries"
+        android:entryValues="@array/pref_harold_text_navigation_values"
+        android:key="@string/pref_harold_text_navigation_key"
+        android:summary="%s"
+        android:title="@string/title_harold_text_navigation" />
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
+
+  <!-- Cursor section. Large Cursor is the base thick-border pref; Cursor Visibility
+       is a stored pref in 1.0 (plan section 4.1 #22/#23). -->
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
-      android:key="@string/pref_category_visual_key"
-      android:title="@string/title_pref_category_visual">
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.FocusIndicatorPrefFragment"
-        android:key="@string/pref_category_manage_focus_indicator_key"
-        android:title="@string/title_pref_category_manage_focus_indicator" />
+      android:key="@string/pref_harold_section_cursor_key"
+      android:title="@string/title_harold_section_cursor">
     <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
-        android:defaultValue="@bool/pref_tts_overlay_default"
-        android:key="@string/pref_tts_overlay_key"
-        android:title="@string/title_pref_tts_overlay"/>
+        android:defaultValue="@bool/pref_thick_border_key_default"
+        android:key="@string/pref_thick_border_key"
+        android:title="@string/title_harold_large_cursor" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
+        android:defaultValue="@string/pref_harold_cursor_visibility_default"
+        android:dialogTitle="@string/title_harold_cursor_visibility"
+        android:entries="@array/pref_harold_cursor_visibility_entries"
+        android:entryValues="@array/pref_harold_cursor_visibility_values"
+        android:key="@string/pref_harold_cursor_visibility_key"
+        android:summary="%s"
+        android:title="@string/title_harold_cursor_visibility" />
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
-  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
-      android:key="@string/pref_category_controls_key"
-      android:title="@string/title_pref_category_controls">
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.TalkBackGestureShortcutPreferenceFragment"
-        android:key="@string/pref_category_manage_gestures_key"
-        android:title="@string/title_pref_category_manage_gestures" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.CustomizeMenusFragment"
-        android:key="@string/pref_manage_customize_menus_key"
-        android:title="@string/title_pref_manage_customize_menus" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:key="@string/pref_category_manage_keyboard_shortcut_key"
-        android:title="@string/title_pref_manage_keyboard_shortcuts"
-        android:fragment="com.google.android.accessibility.talkback.preference.base.TalkBackKeyboardShortcutPreferenceFragment" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.GeminiSettingsFragment"
-        android:key="@string/pref_gemini_settings_key"
-        android:title="@string/title_pref_gemini_settings" />
-  </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
-  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
-      android:key="@string/pref_category_typing_key"
-      android:title="@string/title_pref_category_typing"
-      app:allowDividerAbove="true" >
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.OnScreenKeyboardFragment"
-        android:key="@string/pref_on_screen_keyboard_key"
-        android:title="@string/title_pref_on_screen_keyboard" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:key="@string/pref_physical_keyboard_key"
-        android:title="@string/title_pref_physical_keyboard" />
-  </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
-  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
-      android:key="@string/pref_category_braille_key"
-      android:title="@string/title_pref_category_braille">
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:key="@string/pref_brailleime_key"
-        android:title="@string/title_pref_brailleime">
-      <intent
-          android:targetPackage="@string/app_id"
-          android:targetClass="com.google.android.accessibility.brailleime.settings.BrailleImePreferencesActivity" />
-    </com.google.android.accessibility.material.preference.AccessibilitySuitePreference>
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:key="@string/pref_brailledisplay_key"
-        android:title="@string/title_pref_brailledisplay">
-      <intent
-          android:targetPackage="@string/app_id"
-          android:targetClass="com.google.android.accessibility.braille.brailledisplay.settings.BrailleDisplaySettingsActivity" />
-    </com.google.android.accessibility.material.preference.AccessibilitySuitePreference>
-  </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
-  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
-      android:key="@string/pref_category_advanced_key"
-      android:title="@string/title_pref_category_advanced">
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.AdvancedSettingFragment"
-        android:key="@string/pref_advanced_settings_key"
-        android:title="@string/title_pref_advanced_settings" />
-  </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
-  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
-      android:key="@string/pref_category_tutorial_and_help_key"
-      android:title="@string/title_pref_category_tutorial_and_help">
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:key="@string/pref_tutorial_and_help_key"
-        android:title="@string/title_pref_category_tutorial" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:key="@string/pref_help_and_feedback_key"
-        android:title="@string/title_pref_help_and_feedback" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:key="@string/pref_gup_key"
-        android:summary="@string/subtitle_pref_gup"
-        android:title="@string/title_pref_gup" />
-  </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
+
+  <!-- Caption Panel: the base speech-output overlay pref (key verified in Batch I). -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_tts_overlay_default"
+      android:key="@string/pref_tts_overlay_key"
+      android:title="@string/title_harold_caption_panel" />
+
+  <!-- Timing card. Delay before Selection is stored and displayed only (C10/Q10);
+       Double-tap Timeout is wired through GestureConfigProvider (Batch I). -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
+      android:defaultValue="@string/pref_harold_delay_before_selection_default"
+      android:dialogTitle="@string/title_harold_delay_before_selection"
+      android:entries="@array/pref_harold_delay_before_selection_entries"
+      android:entryValues="@array/pref_harold_delay_before_selection_values"
+      android:key="@string/pref_harold_delay_before_selection_key"
+      android:summary="%s"
+      android:title="@string/title_harold_delay_before_selection" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
+      android:defaultValue="@string/pref_harold_double_tap_timeout_default"
+      android:dialogTitle="@string/title_harold_double_tap_timeout"
+      android:entries="@array/pref_harold_double_tap_timeout_entries"
+      android:entryValues="@array/pref_harold_double_tap_timeout_values"
+      android:key="@string/pref_harold_double_tap_timeout_key"
+      android:summary="%s"
+      android:title="@string/title_harold_double_tap_timeout" />
+
+  <!-- Reset. The confirm dialog and reset logic live in TalkBackPreferenceFragment. -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_reset_settings_key"
+      android:title="@string/title_harold_reset_settings" />
 </PreferenceScreen>
