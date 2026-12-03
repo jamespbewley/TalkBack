@@ -538,6 +538,168 @@
     <string name="summary_harold_detect_languages_caption">Harold will switch voices when text in another language is detected.</string>
     <string name="title_harold_pronunciations">Pronunciations</string>
 
+    <!-- HAROLD LAYER 4, BATCH K (Verbosity + Audio settings pages, decisions 16-17; plan sections 4.6-4.7). -->
+    <!--
+      Source: Harold's Verbosity and Audio settings pages, built to the photographed
+      VoiceOver pages (reference photos 14-16, 31-32 and 17) with Harold's name and
+      wording. Verbosity rows with no base engine preference are stored Harold
+      preferences at their photographed defaults; the Audio Ducking list is bound
+      to the base audio-focus preference by AudioSettingsFragment. The study
+      record is in BATCH-K-NOTES.md.
+      Description: Shown in Harold settings. [CHAR LIMIT=NONE]
+    -->
+    <string name="title_harold_verbosity_punctuation">Punctuation</string>
+    <string name="summary_harold_verbosity_punctuation_caption">Customize how punctuation is output.</string>
+    <string name="title_harold_verbosity_custom_labels">Custom Labels</string>
+    <string name="title_harold_verbosity_hints">Hints</string>
+    <string name="title_harold_verbosity_controls">Controls</string>
+    <string name="title_harold_verbosity_capital_letters">Capital Letters</string>
+    <string name="title_harold_verbosity_list_position">List Position</string>
+    <!-- Stored-row entry/value vocabulary shared by the Verbosity page's stored list rows. -->
+    <string name="entry_harold_verbosity_do_nothing">Do Nothing</string>
+    <string name="entry_harold_verbosity_speak">Speak</string>
+    <string name="entry_harold_verbosity_speak_after">Speak After</string>
+    <string name="entry_harold_verbosity_change_pitch">Change Pitch</string>
+    <string name="entry_harold_verbosity_play_sound">Play Sound</string>
+    <string name="entry_harold_verbosity_speak_and_braille">Speak and Braille</string>
+    <string name="entry_harold_verbosity_container_descriptions_full">Speak, Play Sound, Change Pitch, and Braille</string>
+    <string name="entry_harold_verbosity_words">Words</string>
+    <string name="entry_harold_verbosity_digits">Digits</string>
+    <string name="pref_harold_verbosity_value_do_nothing" translatable="false">do_nothing</string>
+    <string name="pref_harold_verbosity_value_speak" translatable="false">speak</string>
+    <string name="pref_harold_verbosity_value_speak_after" translatable="false">speak_after</string>
+    <string name="pref_harold_verbosity_value_change_pitch" translatable="false">change_pitch</string>
+    <string name="pref_harold_verbosity_value_play_sound" translatable="false">play_sound</string>
+    <string name="pref_harold_verbosity_value_speak_and_braille" translatable="false">speak_and_braille</string>
+    <string name="pref_harold_verbosity_value_container_descriptions_full" translatable="false">speak_play_sound_change_pitch_and_braille</string>
+    <string name="pref_harold_verbosity_value_words" translatable="false">words</string>
+    <string name="pref_harold_verbosity_value_digits" translatable="false">digits</string>
+    <!-- System Notifications (stored; photographed default "Speak After"). -->
+    <string name="pref_harold_verbosity_system_notifications_key">pref_harold_verbosity_system_notifications</string>
+    <string name="title_harold_verbosity_system_notifications">System Notifications</string>
+    <string-array name="pref_harold_verbosity_system_notifications_entries">
+      <item>@string/entry_harold_verbosity_speak</item>
+      <item>@string/entry_harold_verbosity_speak_after</item>
+      <item>@string/entry_harold_verbosity_do_nothing</item>
+    </string-array>
+    <string-array name="pref_harold_verbosity_system_notifications_values">
+      <item>@string/pref_harold_verbosity_value_speak</item>
+      <item>@string/pref_harold_verbosity_value_speak_after</item>
+      <item>@string/pref_harold_verbosity_value_do_nothing</item>
+    </string-array>
+    <string name="pref_harold_verbosity_system_notifications_default">@string/pref_harold_verbosity_value_speak_after</string>
+    <!-- Deleting Text (stored; photographed default "Change Pitch"). -->
+    <string name="pref_harold_verbosity_deleting_text_key">pref_harold_verbosity_deleting_text</string>
+    <string name="title_harold_verbosity_deleting_text">Deleting Text</string>
+    <string-array name="pref_harold_verbosity_deleting_text_entries">
+      <item>@string/entry_harold_verbosity_do_nothing</item>
+      <item>@string/entry_harold_verbosity_speak</item>
+      <item>@string/entry_harold_verbosity_change_pitch</item>
+      <item>@string/entry_harold_verbosity_play_sound</item>
+    </string-array>
+    <string-array name="pref_harold_verbosity_deleting_text_values">
+      <item>@string/pref_harold_verbosity_value_do_nothing</item>
+      <item>@string/pref_harold_verbosity_value_speak</item>
+      <item>@string/pref_harold_verbosity_value_change_pitch</item>
+      <item>@string/pref_harold_verbosity_value_play_sound</item>
+    </string-array>
+    <string name="pref_harold_verbosity_deleting_text_default">@string/pref_harold_verbosity_value_change_pitch</string>
+    <!-- The collapsed output-channel ladder shared by Links, Actions and Emoji
+         (plan section 4.6: values collapse to the channels the base can produce). -->
+    <string-array name="pref_harold_verbosity_channel_entries">
+      <item>@string/entry_harold_verbosity_do_nothing</item>
+      <item>@string/entry_harold_verbosity_speak</item>
+      <item>@string/entry_harold_verbosity_speak_and_braille</item>
+    </string-array>
+    <string-array name="pref_harold_verbosity_channel_values">
+      <item>@string/pref_harold_verbosity_value_do_nothing</item>
+      <item>@string/pref_harold_verbosity_value_speak</item>
+      <item>@string/pref_harold_verbosity_value_speak_and_braille</item>
+    </string-array>
+    <string name="pref_harold_verbosity_channel_default">@string/pref_harold_verbosity_value_speak_and_braille</string>
+    <!-- Links (stored; photographed default "Speak and Braille"). -->
+    <string name="pref_harold_verbosity_links_key">pref_harold_verbosity_links</string>
+    <string name="title_harold_verbosity_links">Links</string>
+    <!-- Actions (stored; photographed default "Speak and Braille"). -->
+    <string name="pref_harold_verbosity_actions_key">pref_harold_verbosity_actions</string>
+    <string name="title_harold_verbosity_actions">Actions</string>
+    <!-- More Content (stored; photographed default "Do Nothing"). -->
+    <string name="pref_harold_verbosity_more_content_key">pref_harold_verbosity_more_content</string>
+    <string name="title_harold_verbosity_more_content">More Content</string>
+    <string-array name="pref_harold_verbosity_more_content_entries">
+      <item>@string/entry_harold_verbosity_do_nothing</item>
+      <item>@string/entry_harold_verbosity_speak</item>
+    </string-array>
+    <string-array name="pref_harold_verbosity_more_content_values">
+      <item>@string/pref_harold_verbosity_value_do_nothing</item>
+      <item>@string/pref_harold_verbosity_value_speak</item>
+    </string-array>
+    <string name="pref_harold_verbosity_more_content_default">@string/pref_harold_verbosity_value_do_nothing</string>
+    <!-- Container Descriptions (stored; photographed default is the full channel string). -->
+    <string name="pref_harold_verbosity_container_descriptions_key">pref_harold_verbosity_container_descriptions</string>
+    <string name="title_harold_verbosity_container_descriptions">Container Descriptions</string>
+    <string-array name="pref_harold_verbosity_container_descriptions_entries">
+      <item>@string/entry_harold_verbosity_do_nothing</item>
+      <item>@string/entry_harold_verbosity_speak</item>
+      <item>@string/entry_harold_verbosity_container_descriptions_full</item>
+    </string-array>
+    <string-array name="pref_harold_verbosity_container_descriptions_values">
+      <item>@string/pref_harold_verbosity_value_do_nothing</item>
+      <item>@string/pref_harold_verbosity_value_speak</item>
+      <item>@string/pref_harold_verbosity_value_container_descriptions_full</item>
+    </string-array>
+    <string name="pref_harold_verbosity_container_descriptions_default">@string/pref_harold_verbosity_value_container_descriptions_full</string>
+    <!-- Numbers (stored; photographed default "Words"). -->
+    <string name="pref_harold_verbosity_numbers_key">pref_harold_verbosity_numbers</string>
+    <string name="title_harold_verbosity_numbers">Numbers</string>
+    <string-array name="pref_harold_verbosity_numbers_entries">
+      <item>@string/entry_harold_verbosity_words</item>
+      <item>@string/entry_harold_verbosity_digits</item>
+    </string-array>
+    <string-array name="pref_harold_verbosity_numbers_values">
+      <item>@string/pref_harold_verbosity_value_words</item>
+      <item>@string/pref_harold_verbosity_value_digits</item>
+    </string-array>
+    <string name="pref_harold_verbosity_numbers_default">@string/pref_harold_verbosity_value_words</string>
+    <!-- Table Output section (stored switches; photographed defaults ON). -->
+    <string name="pref_harold_verbosity_table_output_category_key">pref_harold_verbosity_table_output_category</string>
+    <string name="title_harold_verbosity_table_output">Table Output</string>
+    <string name="pref_harold_verbosity_table_headers_key">pref_harold_verbosity_table_headers</string>
+    <string name="title_harold_verbosity_table_headers">Table Headers</string>
+    <string name="pref_harold_verbosity_table_row_column_key">pref_harold_verbosity_table_row_column</string>
+    <string name="title_harold_verbosity_table_row_column">Row &amp; Column Numbers</string>
+    <string name="pref_harold_verbosity_table_caption_key">pref_harold_verbosity_table_caption</string>
+    <string name="summary_harold_verbosity_table_caption">Determines whether this information is output when navigating tables.</string>
+    <!-- Rotor Actions section (Speak Confirmation stored; photographed default ON). -->
+    <string name="pref_harold_verbosity_rotor_actions_category_key">pref_harold_verbosity_rotor_actions_category</string>
+    <string name="title_harold_verbosity_rotor_actions">Rotor Actions</string>
+    <string name="pref_harold_verbosity_speak_confirmation_key">pref_harold_verbosity_speak_confirmation</string>
+    <string name="title_harold_verbosity_speak_confirmation">Speak Confirmation</string>
+    <!-- Emoji (stored; photographed default "Speak and Braille"; uses the channel ladder above). -->
+    <string name="pref_harold_verbosity_emoji_key">pref_harold_verbosity_emoji</string>
+    <string name="title_harold_verbosity_emoji">Emoji</string>
+    <!-- Audio page (decision 17; plan section 4.7). -->
+    <string name="title_harold_sounds_and_haptics">Harold Sounds &amp; Haptics</string>
+    <string name="pref_harold_audio_ducking_key">pref_harold_audio_ducking</string>
+    <string name="title_harold_audio_ducking">Audio Ducking</string>
+    <string name="entry_harold_audio_ducking_when_speaking">When Speaking</string>
+    <string name="entry_harold_audio_ducking_never">Never</string>
+    <string name="pref_harold_audio_ducking_value_when_speaking" translatable="false">when_speaking</string>
+    <string name="pref_harold_audio_ducking_value_never" translatable="false">never</string>
+    <string-array name="pref_harold_audio_ducking_entries">
+      <item>@string/entry_harold_audio_ducking_when_speaking</item>
+      <item>@string/entry_harold_audio_ducking_never</item>
+    </string-array>
+    <string-array name="pref_harold_audio_ducking_values">
+      <item>@string/pref_harold_audio_ducking_value_when_speaking</item>
+      <item>@string/pref_harold_audio_ducking_value_never</item>
+    </string-array>
+    <string name="pref_harold_audio_ducking_default">@string/pref_harold_audio_ducking_value_when_speaking</string>
+    <!-- Auto-select Speaker in Call (stored switch; photographed default ON, no engine in 1.0). -->
+    <string name="pref_harold_audio_auto_select_speaker_key">pref_harold_audio_auto_select_speaker</string>
+    <string name="title_harold_audio_auto_select_speaker">Auto-select Speaker in Call</string>
+    <string name="summary_harold_audio_auto_select_speaker">During audio calls, automatically switch to the speaker when you are not holding your phone to your ear.</string>
+
   <!-- Template for language options menu item-->
   <string name="template_language_options_menu_item"><xliff:g id="language">%1$s</xliff:g> (<xliff:g id="country">%2$s</xliff:g>)</string>
 
