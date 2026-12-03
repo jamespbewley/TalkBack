@@ -419,6 +419,27 @@ public enum TalkBackPhysicalKeyboardShortcut {
       /* KeyboardShortcut.KEYBOARD_SHORTCUT_TOGGLE_SPEECH */ 143,
       -1 /* no default key */,
       R.string.shortcut_toggle_speech),
+  // HAROLD: layer 4 actions (Batch B) — the keyboard counterparts of the new
+  // GestureShortcutMapping.TalkbackAction entries, added beside TOGGLE_SPEECH just as in
+  // that enum, so KeyComboMapper's switch can dispatch them and each can be bound to a
+  // key combo. Ordinals 144-147 are the next free values after 143 (verified: no other
+  // entry uses them). No default keys (-1), following TOGGLE_SPEECH.
+  WHERE_AM_I(
+      /* KeyboardShortcut.KEYBOARD_SHORTCUT_WHERE_AM_I */ 144,
+      -1 /* no default key */,
+      R.string.shortcut_where_am_i),
+  MAGIC_TAP(
+      /* KeyboardShortcut.KEYBOARD_SHORTCUT_MAGIC_TAP */ 145,
+      -1 /* no default key */,
+      R.string.shortcut_magic_tap),
+  SCRUB_BACK(
+      /* KeyboardShortcut.KEYBOARD_SHORTCUT_SCRUB_BACK */ 146,
+      -1 /* no default key */,
+      R.string.shortcut_scrub_back),
+  LABEL_FOCUSED_ITEM(
+      /* KeyboardShortcut.KEYBOARD_SHORTCUT_LABEL_FOCUSED_ITEM */ 147,
+      -1 /* no default key */,
+      R.string.shortcut_label_focused_item),
   SPEECH_VOLUME_INCREASE(
       /* KeyboardShortcut.KEYBOARD_SHORTCUT_SPEECH_VOLUME_INCREASE */ 99,
       R.string.keycombo_shortcut_global_speech_volume_increase,
