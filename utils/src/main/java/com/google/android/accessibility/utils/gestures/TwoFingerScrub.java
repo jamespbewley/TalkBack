@@ -31,8 +31,11 @@ import com.google.android.accessibility.utils.Performance.EventId;
 
 /**
  * HAROLD (layer 4, Batch F): matches the two-finger scrub — the VoiceOver "Z": with both
- * fingers down, sweep right, then down-left, then right again. It completes the moment
- * the third leg is established, fingers still down, and fires once per touch stream.
+ * fingers down, sweep right, then down-left, then right again — or the mirror image:
+ * left, then down-right, then left (D-22: VoiceOver accepts the Z in either hand
+ * orientation, so Harold does too; the orientation is fixed by the first leg's
+ * horizontal direction). It completes the moment the third leg is established, fingers
+ * still down, and fires once per touch stream.
  *
  * <p>Legs are classified by net displacement from the leg's start point (not by sampled
  * path), which makes the classification immune to path jitter: a leg counts when the
@@ -53,10 +56,12 @@ import com.google.android.accessibility.utils.Performance.EventId;
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 public class TwoFingerScrub extends GestureMatcher {
 
-  // The Z's legs, in order.
-  private static final int SEGMENT_RIGHT_FIRST = 0;
-  private static final int SEGMENT_DOWN_LEFT = 1;
-  private static final int SEGMENT_RIGHT_SECOND = 2;
+  // The Z's legs, in order. The horizontal legs run in the orientation's direction
+  // (right, or left when mirrored); the diagonal leg runs down-left, or down-right
+  // when mirrored.
+  private static final int SEGMENT_FIRST = 0;
+  private static final int SEGMENT_DIAGONAL = 1;
+  private static final int SEGMENT_SECOND = 2;
 
   // Classified travel directions.
   private static final int DIRECTION_NONE = 0;
@@ -73,10 +78,17 @@ public class TwoFingerScrub extends GestureMatcher {
   // A leg must travel at least this far to count as a leg.
   private static final float MIN_SEGMENT_LENGTH_CM = 1.0f;
   // A leg that travels farther than this without turning is not a Z leg: cancel.
-  private static final float MAX_SEGMENT_LENGTH_CM = 5.0f;
+  // HAROLD (D-22, device-gate tuning): raised from 5.0 — a natural scrub's first
+  // sweep commonly spans most of a large phone's width (~7.5 cm), and the 5 cm cap
+  // cancelled it before the turn. 8 cm admits a full-width sweep; the two required
+  // turns remain the real false-positive guard.
+  private static final float MAX_SEGMENT_LENGTH_CM = 8.0f;
   // The whole Z, from the second finger landing to the third leg, must fit in this
   // window: cancel.
-  private static final long TOTAL_TIMEOUT_MS = 1500;
+  // HAROLD (D-22, device-gate tuning): raised from 1500 — three legs of up to 8 cm
+  // at a deliberate, unhurried pace do not fit in 1.5 s; 2.5 s leaves room for a
+  // natural scrub while still bounding the gesture.
+  private static final long TOTAL_TIMEOUT_MS = 2500;
   // Samples are taken at most every quarter centimeter of centroid travel (the
   // MultiFingerSwipe sampling model).
   private static final float MIN_CM_BETWEEN_SAMPLES = 0.25f;
@@ -98,6 +110,9 @@ public class TwoFingerScrub extends GestureMatcher {
   private boolean gestureStarted;
   private boolean segmentConfirmed;
   private int currentSegment;
+  // The Z's orientation (D-22): false = right-first, true = the left-first mirror.
+  // Decided by the first leg's horizontal direction; reset for every stream.
+  private boolean mirrored;
   private long firstDownTime;
   private long trackingStartTime;
 
@@ -132,7 +147,8 @@ public class TwoFingerScrub extends GestureMatcher {
     tracking = false;
     gestureStarted = false;
     segmentConfirmed = false;
-    currentSegment = SEGMENT_RIGHT_FIRST;
+    currentSegment = SEGMENT_FIRST;
+    mirrored = false;
     firstDownTime = Long.MAX_VALUE;
     trackingStartTime = Long.MAX_VALUE;
     super.clear();
@@ -163,7 +179,8 @@ public class TwoFingerScrub extends GestureMatcher {
     }
     pointerIds[1] = event.getPointerId(event.getActionIndex());
     tracking = true;
-    currentSegment = SEGMENT_RIGHT_FIRST;
+    currentSegment = SEGMENT_FIRST;
+    mirrored = false;
     segmentConfirmed = false;
     trackingStartTime = event.getEventTime();
     setSegmentStart(event);
@@ -244,6 +261,11 @@ public class TwoFingerScrub extends GestureMatcher {
       return;
     }
     int direction = classifyDirection(dx, dy);
+    if (currentSegment == SEGMENT_FIRST && !segmentConfirmed && direction == DIRECTION_LEFT) {
+      // HAROLD (D-22): a left-first first leg selects the mirrored Z (left →
+      // down-right → left) for the rest of this stream.
+      mirrored = true;
+    }
     int expected = expectedDirection(currentSegment);
     if (direction == expected) {
       if (!pointersAgree(expected)) {
@@ -254,7 +276,7 @@ public class TwoFingerScrub extends GestureMatcher {
         }
         return;
       }
-      if (currentSegment == SEGMENT_RIGHT_SECOND) {
+      if (currentSegment == SEGMENT_SECOND) {
         // The Z is complete; fire once, fingers still down.
         completeGesture(eventId, event);
         return;
@@ -277,7 +299,7 @@ public class TwoFingerScrub extends GestureMatcher {
       return;
     }
     if (segmentConfirmed
-        && currentSegment < SEGMENT_RIGHT_SECOND
+        && currentSegment < SEGMENT_SECOND
         && direction == expectedDirection(currentSegment + 1)) {
       // The turn into the next leg. Re-anchor at the turn point and let the next
       // sample classify the new leg.
@@ -286,9 +308,11 @@ public class TwoFingerScrub extends GestureMatcher {
       setSegmentStart(event);
       return;
     }
-    if (currentSegment == SEGMENT_DOWN_LEFT
-        && (direction == DIRECTION_LEFT || direction == DIRECTION_DOWN)) {
-      // The diagonal leg may run wide on one axis; keep waiting, bounded by the cap.
+    if (currentSegment == SEGMENT_DIAGONAL
+        && (direction == (mirrored ? DIRECTION_RIGHT : DIRECTION_LEFT)
+            || direction == DIRECTION_DOWN)) {
+      // The diagonal leg may run wide on one axis (purely sideways, back toward the
+      // orientation's start side, or purely down); keep waiting, bounded by the cap.
       if (length >= maxSegmentLengthPx) {
         cancelGesture(event);
       }
@@ -308,8 +332,11 @@ public class TwoFingerScrub extends GestureMatcher {
       boolean agrees =
           switch (expectedDirection) {
             case DIRECTION_RIGHT -> dx > 0;
+            case DIRECTION_LEFT -> dx < 0;
             // Projection on the (-1, +1) diagonal: -dx + dy > 0.
             case DIRECTION_DOWN_LEFT -> dy > dx;
+            // Projection on the (1, 1) diagonal: dx + dy > 0.
+            case DIRECTION_DOWN_RIGHT -> dx + dy > 0;
             default -> false;
           };
       if (!agrees) {
@@ -319,17 +346,28 @@ public class TwoFingerScrub extends GestureMatcher {
     return true;
   }
 
-  private static int expectedDirection(int segment) {
+  private int expectedDirection(int segment) {
     return switch (segment) {
-      case SEGMENT_RIGHT_FIRST, SEGMENT_RIGHT_SECOND -> DIRECTION_RIGHT;
-      case SEGMENT_DOWN_LEFT -> DIRECTION_DOWN_LEFT;
+      case SEGMENT_FIRST, SEGMENT_SECOND -> mirrored ? DIRECTION_LEFT : DIRECTION_RIGHT;
+      case SEGMENT_DIAGONAL -> mirrored ? DIRECTION_DOWN_RIGHT : DIRECTION_DOWN_LEFT;
       default -> DIRECTION_NONE;
     };
   }
 
-  private static int classifyDirection(float dx, float dy) {
+  private int classifyDirection(float dx, float dy) {
     float absDx = Math.abs(dx);
     float absDy = Math.abs(dy);
+    if ((currentSegment == SEGMENT_FIRST || currentSegment == SEGMENT_SECOND)
+        && absDx >= absDy) {
+      // HAROLD (D-22, device-gate tuning): the horizontal legs are classified by
+      // dominant horizontal sign rather than the 2:1 band — a downward-slanted
+      // sweep whose horizontal travel is at least its vertical travel is still
+      // the horizontal leg VoiceOver would accept. Once the leg is confirmed and
+      // the user turns, the net displacement rotates until the vertical component
+      // dominates, and the banded classification below takes over for detecting
+      // the turn into the next leg.
+      return dx > 0 ? DIRECTION_RIGHT : DIRECTION_LEFT;
+    }
     if (absDx >= 2 * absDy) {
       return dx > 0 ? DIRECTION_RIGHT : DIRECTION_LEFT;
     }
