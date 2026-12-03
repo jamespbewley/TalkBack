@@ -515,6 +515,29 @@
       <item>@string/pref_harold_back_mode_value_both</item>
     </string-array>
 
+    <!-- HAROLD LAYER 4, BATCH J (Speech settings page, decision 14; plan section 4.4). -->
+    <!--
+      Source: Harold's Speech settings page, built to the photographed VoiceOver Speech
+      page (reference photos 10-11) with Harold's name and wording.
+      Description: Shown in Harold settings. [CHAR LIMIT=NONE]
+    -->
+    <string name="pref_harold_section_primary_voice_key">pref_harold_section_primary_voice_key</string>
+    <string name="title_harold_primary_voice">Primary Voice</string>
+    <string name="pref_harold_primary_voice_key">pref_harold_primary_voice_key</string>
+    <string name="value_harold_primary_voice_default">Default voice</string>
+    <string name="pref_harold_section_additional_voices_key">pref_harold_section_additional_voices_key</string>
+    <string name="title_harold_additional_voices">Additional Voices</string>
+    <string name="pref_harold_add_rotor_voice_key">pref_harold_add_rotor_voice_key</string>
+    <string name="title_harold_add_rotor_voice">Add Rotor Voice...</string>
+    <string name="pref_harold_additional_voices_caption_key">pref_harold_additional_voices_caption_key</string>
+    <string name="summary_harold_additional_voices_caption">Voices added here can be selected in the voice rotor.</string>
+    <string name="title_harold_pitch_change">Pitch Change</string>
+    <string name="pref_harold_detect_languages_key">pref_harold_detect_languages_key</string>
+    <string name="title_harold_detect_languages">Detect Languages</string>
+    <string name="pref_harold_detect_languages_caption_key">pref_harold_detect_languages_caption_key</string>
+    <string name="summary_harold_detect_languages_caption">Harold will switch voices when text in another language is detected.</string>
+    <string name="title_harold_pronunciations">Pronunciations</string>
+
   <!-- Template for language options menu item-->
   <string name="template_language_options_menu_item"><xliff:g id="language">%1$s</xliff:g> (<xliff:g id="country">%2$s</xliff:g>)</string>
 
