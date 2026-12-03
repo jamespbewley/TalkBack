@@ -16,6 +16,16 @@
       android:defaultValue="@string/pref_gesture_set_value_default"
       android:entries="@array/pref_gesture_set_entries"
       android:entryValues="@array/pref_gesture_set_values" />
+  <!-- HAROLD (layer 4, Batch I): the Back-mode row Batch B's FLAG 5 reserved for this
+       page. It binds Batch B/F's pref directly; the gates in GestureShortcutMapping
+       read it at mapping time, so no fragment wiring is needed. -->
+  <ListPreference
+      android:key="@string/pref_harold_back_mode_key"
+      android:title="@string/title_pref_harold_back_mode"
+      android:summary="%s"
+      android:defaultValue="@string/pref_harold_back_mode_default"
+      android:entries="@array/pref_harold_back_mode_entries"
+      android:entryValues="@array/pref_harold_back_mode_values" />
   <!-- One finger gestures -->
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
       android:key="@string/pref_category_1finger_shortcuts_key"
