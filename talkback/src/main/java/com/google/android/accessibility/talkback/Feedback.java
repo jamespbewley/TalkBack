@@ -1859,7 +1859,16 @@ public abstract class Feedback {
       // is necessary.
       PASSTHROUGH_CONFIRM_DIALOG,
       STOP_TIMER,
-      LOCK_PASS_THROUGH
+      LOCK_PASS_THROUGH,
+      // HAROLD (layer 4, Batch O): Direct Touch session actions. TOGGLE is issued by the
+      // rotor step, the Harold menu, and the keyboard combo; ENTER is the education
+      // dialog's confirmation; AUTO_ENTER, EXIT, and ACTIVITY come from the window
+      // watcher / session branch of PassThroughModeInterpreter via Mappers.
+      DIRECT_TOUCH_TOGGLE,
+      DIRECT_TOUCH_ENTER,
+      DIRECT_TOUCH_AUTO_ENTER,
+      DIRECT_TOUCH_EXIT,
+      DIRECT_TOUCH_ACTIVITY
     }
 
     /**
