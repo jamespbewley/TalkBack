@@ -28,7 +28,6 @@ import android.view.MotionEvent;
 import android.view.ViewConfiguration;
 import androidx.annotation.RequiresApi;
 import com.google.android.accessibility.utils.Performance.EventId;
-import com.google.android.accessibility.utils.R;
 
 /**
  * HAROLD (layer 4, Batch F): matches the two-finger scrub — the VoiceOver "Z": with both
@@ -46,7 +45,10 @@ import com.google.android.accessibility.utils.R;
  * finger, a lifting finger, a missed time window, or any deviation from the Z cancels
  * this matcher and leaves the stream to the other matchers. In particular, a plain
  * two-finger swipe can never complete the Z's second and third legs, so scrub cannot
- * steal a reading swipe.
+ * steal a reading swipe. The matcher also does not CLAIM the stream (startGesture)
+ * until the Z's first leg is confirmed (D-32): an early claim would latch the touch
+ * monitor's gesture-started flag and suppress delegation of plain two-finger swipes —
+ * on the lock screen, that delegation is the unlock.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 public class TwoFingerScrub extends GestureMatcher {
@@ -87,7 +89,6 @@ public class TwoFingerScrub extends GestureMatcher {
   private final PointF segmentStartCentroid = new PointF();
   private final PointF lastSampleCentroid = new PointF();
 
-  private int touchSlop;
   private int tapTimeout;
   private float minPixelsBetweenSamples;
   private float minSegmentLengthPx;
@@ -122,9 +123,6 @@ public class TwoFingerScrub extends GestureMatcher {
     minSegmentLengthPx = MIN_SEGMENT_LENGTH_CM * pixelsPerCm;
     maxSegmentLengthPx = MAX_SEGMENT_LENGTH_CM * pixelsPerCm;
     tapTimeout = 2 * ViewConfiguration.getTapTimeout();
-    touchSlop =
-        ViewConfiguration.get(context).getScaledTouchSlop()
-            * context.getResources().getInteger(R.integer.config_slop_default_multiplier);
   }
 
   @Override
@@ -207,13 +205,11 @@ public class TwoFingerScrub extends GestureMatcher {
       cancelGesture(event);
       return;
     }
-    if (!gestureStarted
-        && Math.hypot(
-                centroidX - segmentStartCentroid.x, centroidY - segmentStartCentroid.y)
-            >= touchSlop) {
-      gestureStarted = true;
-      startGesture(event);
-    }
+    // HAROLD (D-32): no startGesture() here. Claiming the stream at touch slop — before
+    // the first Z leg is confirmed — latched the monitor's gestureStarted flag and
+    // suppressed delegation of every plain two-finger swipe (fatally, the lock-screen
+    // unlock swipe). The matcher stays in STATE_CLEAR until evaluateSegment confirms
+    // the first leg.
     evaluateSegment(eventId, event, centroidX, centroidY);
   }
 
@@ -268,6 +264,14 @@ public class TwoFingerScrub extends GestureMatcher {
         gestureMotionEventLog(VERBOSE, "Scrub leg ran too long without turning.");
         cancelGesture(event);
         return;
+      }
+      if (!gestureStarted) {
+        // HAROLD (D-32): the first leg is confirmed (a later leg's confirmation can
+        // only be reached through this one) — only now may the matcher claim the
+        // stream. Before this point the matcher stays in STATE_CLEAR, so a plain
+        // two-finger swipe is never latched and delegates whole.
+        gestureStarted = true;
+        startGesture(event);
       }
       segmentConfirmed = true;
       return;
