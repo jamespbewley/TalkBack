@@ -807,6 +807,48 @@
     <string name="pref_harold_braille_auto_advance_key">pref_harold_braille_auto_advance</string>
     <string name="title_harold_braille_auto_advance">Auto Advance Duration</string>
 
+    <!-- HAROLD LAYER 4, BATCH M (gesture presets; plan section 6, Batch M). -->
+    <!--
+      Source: The gesture preset picker at the top of the Commands page
+      (gesture_preferences.xml). A preset is a complete write of the
+      pref_shortcut_* key set, performed by GesturePresetManager: Harold
+      Hybrid (the shipped defaults), TalkBack Familiar (the pre-layer-4 base
+      defaults) and VoiceOver Familiar (Hybrid plus the unambiguous VoiceOver
+      deltas; see BATCH-M-NOTES.md, flag M-1). "Custom" is not an applicable
+      preset: it records that the current assignments no longer match any
+      named preset exactly. The current preset's description is the picker
+      row's summary, set by TalkBackGestureShortcutPreferenceFragment.
+      Description: Shown in Harold settings. [CHAR LIMIT=NONE]
+    -->
+    <string name="pref_harold_gesture_preset_key">pref_harold_gesture_preset_key</string>
+    <string name="pref_harold_gesture_preset_value_hybrid">hybrid</string>
+    <string name="pref_harold_gesture_preset_value_talkback">talkback</string>
+    <string name="pref_harold_gesture_preset_value_voiceover">voiceover</string>
+    <string name="pref_harold_gesture_preset_value_custom">custom</string>
+    <string name="pref_harold_gesture_preset_default">@string/pref_harold_gesture_preset_value_hybrid</string>
+    <string name="title_pref_harold_gesture_preset">Gesture preset</string>
+    <string name="title_harold_gesture_preset_hybrid">Harold Hybrid</string>
+    <string name="title_harold_gesture_preset_talkback">TalkBack Familiar</string>
+    <string name="title_harold_gesture_preset_voiceover">VoiceOver Familiar</string>
+    <string name="title_harold_gesture_preset_custom">Custom</string>
+    <string-array name="pref_harold_gesture_preset_entries">
+      <item>@string/title_harold_gesture_preset_hybrid</item>
+      <item>@string/title_harold_gesture_preset_talkback</item>
+      <item>@string/title_harold_gesture_preset_voiceover</item>
+      <item>@string/title_harold_gesture_preset_custom</item>
+    </string-array>
+    <string-array name="pref_harold_gesture_preset_values">
+      <item>@string/pref_harold_gesture_preset_value_hybrid</item>
+      <item>@string/pref_harold_gesture_preset_value_talkback</item>
+      <item>@string/pref_harold_gesture_preset_value_voiceover</item>
+      <item>@string/pref_harold_gesture_preset_value_custom</item>
+    </string-array>
+    <string name="summary_harold_gesture_preset_hybrid">Harold\'s own gesture map, leaning VoiceOver. The shipped default.</string>
+    <string name="summary_harold_gesture_preset_talkback">TalkBack\'s gesture meanings, with the angle gesture for Back.</string>
+    <string name="summary_harold_gesture_preset_voiceover">VoiceOver\'s gesture meanings, with the scrub for Back.</string>
+    <string name="summary_harold_gesture_preset_custom">Your own gesture assignments.</string>
+    <string name="harold_announce_gesture_preset_applied">%1$s gesture preset applied</string>
+
   <!-- Template for language options menu item-->
   <string name="template_language_options_menu_item"><xliff:g id="language">%1$s</xliff:g> (<xliff:g id="country">%2$s</xliff:g>)</string>
 
