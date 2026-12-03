@@ -286,6 +286,10 @@
     <string name="harold_rotor_action_move_up">Move up</string>
     <string name="harold_rotor_action_move_down">Move down</string>
     <string name="harold_image_recognition_rotor_caption">Select which actions appear in the Image Recognition rotor.</string>
+    <!-- HAROLD LAYER 4, BATCH E (rotor engine): the binding-gap statements plan section 4.3
+         requires in the Articles and Direct Touch rows' summaries. -->
+    <string name="summary_harold_rotor_item_articles_note">In web content this steps by list items; Harold has no separate articles step</string>
+    <string name="summary_harold_rotor_item_direct_touch_note">No rotor step in Harold 1.0; direct touch is the one-shot passthrough gesture</string>
     <!-- The 50 Rotor Items, in the photographed default order. -->
     <string name="title_harold_rotor_item_characters">Characters</string>
     <string name="title_harold_rotor_item_words">Words</string>
@@ -2159,6 +2163,10 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
     <string name="title_pref_shortcut_3finger_4tap">Quadruple-tap with 3 fingers</string>
     <!-- Label for the preference that assigns an action to the "four-finger tap" gesture. [CHAR_LIMIT=63] -->
     <string name="title_pref_shortcut_4finger_1tap">Tap with 4 fingers</string>
+    <!-- Label for the preference that assigns an action to a four-finger tap in the top half of the screen (Harold layer 4, Batch G). [CHAR_LIMIT=75] -->
+    <string name="title_pref_shortcut_4finger_1tap_top">Four-finger tap, top</string>
+    <!-- Label for the preference that assigns an action to a four-finger tap in the bottom half of the screen (Harold layer 4, Batch G). [CHAR_LIMIT=75] -->
+    <string name="title_pref_shortcut_4finger_1tap_bottom">Four-finger tap, bottom</string>
     <!-- Label for the preference that assigns an action to the "four-finger double-tap" gesture. [CHAR_LIMIT=75] -->
     <string name="title_pref_shortcut_4finger_2tap">Double-tap with 4 fingers</string>
     <!-- Label for the preference that assigns an action to the "four-finger triple-tap" gesture. [CHAR_LIMIT=75] -->
