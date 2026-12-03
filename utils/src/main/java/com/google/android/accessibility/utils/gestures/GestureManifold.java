@@ -50,6 +50,11 @@ public class GestureManifold implements GestureMatcher.StateChangeListener {
   public static final int GESTURE_TAP_UP_TOUCH_EXPLORE = -7;
   public static final int GESTURE_FAKED_SPLIT_TYPING_AND_HOLD = -8;
 
+  // Harold custom gesture IDs (layer 4, Batch C): quadruple taps have no platform
+  // AccessibilityService ID, so they take custom negative IDs beside the ones above.
+  public static final int GESTURE_2_FINGER_QUADRUPLE_TAP = -11;
+  public static final int GESTURE_3_FINGER_QUADRUPLE_TAP = -12;
+
   // Match the value of GESTURE_ID_2FINGER_1TAP_HOLD in TalkBack.
   public static final int GESTURE_2_FINGER_SINGLE_TAP_AND_HOLD = 63;
 
