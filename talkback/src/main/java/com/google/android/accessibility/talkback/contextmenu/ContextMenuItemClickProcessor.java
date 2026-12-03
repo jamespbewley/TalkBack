@@ -105,7 +105,8 @@ public class ContextMenuItemClickProcessor {
         || (itemId == R.id.voice_commands)
         || (itemId == R.id.braille_display_settings)
         || (itemId == R.id.show_keyboard_shortcuts)
-        || (itemId == R.id.harold_toggle_speech);
+        || (itemId == R.id.harold_toggle_speech)
+        || (itemId == R.id.harold_direct_touch);
   }
 
   public boolean onMenuItemClicked(MenuItem menuItem) {
@@ -183,6 +184,12 @@ public class ContextMenuItemClickProcessor {
       // HAROLD: Speech on/off in the Harold menu (layer 4, Batch B2) — the discoverable
       // second door to the same layer-2 toggle the three-finger double-tap invokes.
       toggleSpeech(eventId);
+    } else if (itemId == R.id.harold_direct_touch) {
+      // HAROLD: Direct Touch in the Harold menu (layer 4, Batch O) — the discoverable
+      // door to the same session toggle the rotor step and keyboard combo invoke. The
+      // item carries a static title: the base menu has no dynamic-title mechanism (the
+      // Speech item is static the same way), and the actor announces the result.
+      toggleDirectTouch(eventId);
     }
 
     return true;
@@ -215,6 +222,21 @@ public class ContextMenuItemClickProcessor {
     } catch (Exception e) {
       // Stability rule: a failed toggle logs and skips; it never blocks the menu.
       LogUtils.w(TAG, "Unable to toggle speech: %s", e);
+    }
+  }
+
+  /**
+   * HAROLD (layer 4, Batch O): toggles a Direct Touch session. All session state and the
+   * entry/exit announcements live in PassThroughModeActor; this only routes the toggle.
+   */
+  private void toggleDirectTouch(EventId eventId) {
+    try {
+      pipeline.returnFeedback(
+          eventId,
+          Feedback.passThroughMode(Feedback.PassThroughMode.Action.DIRECT_TOUCH_TOGGLE));
+    } catch (Exception e) {
+      // Stability rule: a failed toggle logs and skips; it never blocks the menu.
+      LogUtils.w(TAG, "Unable to toggle Direct Touch: %s", e);
     }
   }
 
