@@ -422,8 +422,14 @@ public final class FeatureFlagReader {
   }
 
   public static boolean enableVoiceDictationShortcut(Context context) {
-    // Voice dictation requires Gboard, which is not part of this build.
-    return false;
+    // HAROLD (D-24): enabled. The base's rationale conflated bundling Gboard with
+    // using an installed Gboard: Harold ships no keyboard, but the dictation route
+    // works on any device whose active keyboard is Gboard (confirmed installed on
+    // both target phones). With this on, the picker entry, the dedicated voice-input
+    // action, the combined media/voice action, and Magic Tap's dictation step all
+    // work as the base designed them. On a non-Gboard keyboard the toggle fails
+    // honestly (see GestureController.magicTap) rather than being silently dead.
+    return true;
   }
 
   public static boolean enableSpeakDialogContent(Context context) {
