@@ -99,4 +99,13 @@
       android:summary="@string/summary_pref_harold_pronunciation_dictionary"
       android:fragment="com.google.android.accessibility.talkback.preference.base.PronunciationDictionaryFragment" >
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreference>
+
+  <!-- HAROLD LAYER 4 settings (Batch D: interim entry into Rotor settings; the main
+       settings page row arrives in Batch I and points at the same fragment) -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_rotor_settings_key"
+      android:title="@string/title_pref_harold_rotor"
+      android:summary="@string/summary_pref_harold_rotor"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.RotorSettingsFragment" >
+  </com.google.android.accessibility.material.preference.AccessibilitySuitePreference>
 </PreferenceScreen>
