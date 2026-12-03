@@ -29,6 +29,7 @@ import static com.google.android.accessibility.talkback.Feedback.FocusDirection.
 import static com.google.android.accessibility.talkback.Feedback.FocusDirection.Action.PREVIOUS_PAGE;
 import static com.google.android.accessibility.talkback.Feedback.Language.Action.NEXT_LANGUAGE;
 import static com.google.android.accessibility.talkback.Feedback.Language.Action.PREVIOUS_LANGUAGE;
+import static com.google.android.accessibility.talkback.Feedback.PassThroughMode.Action.DIRECT_TOUCH_TOGGLE;
 import static com.google.android.accessibility.talkback.Feedback.ServiceFlag.Action.DISABLE_FLAG;
 import static com.google.android.accessibility.talkback.Feedback.ServiceFlag.Action.ENABLE_FLAG;
 import static com.google.android.accessibility.talkback.Feedback.TouchLatency.LatencyAction.TOUCH_FOCUS_LATENCY_ACTION;
@@ -67,6 +68,8 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Menu;
 import android.view.accessibility.AccessibilityNodeInfo;
+import java.util.ArrayDeque;
+import java.util.ArrayDeque;
 import androidx.annotation.IdRes;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -132,6 +135,9 @@ public class SelectorController implements UserInputEventListener {
   public @interface GranularityType {}
 
   private static final String TAG = "SelectorController";
+
+  /** HAROLD (layer 4, Batch O): node-poor threshold for smart Direct Touch surfacing. */
+  private static final int NODE_POOR_THRESHOLD = 10;
   private static final int GRANULARITY_FOR_ALL_NODE = 0;
   @VisibleForTesting static final int GRANULARITY_FOR_NATIVE_NODE = 1;
   @VisibleForTesting static final int GRANULARITY_FOR_WEB_NODE = 2;
@@ -184,6 +190,16 @@ public class SelectorController implements UserInputEventListener {
         R.string.pref_selector_audio_focus_key,
         R.string.selector_audio_focus,
         R.bool.pref_selector_audio_focus_default),
+    // HAROLD (layer 4, Batch O): the Direct Touch rotor step. It is a binary toggle, not
+    // an adjustable setting: swipe up/down issues the toggle to PassThroughModeActor,
+    // which owns the session and speaks "Direct Touch on"/"Direct Touch off". Its
+    // selector-pref boolean defaults to true so the direct-selection and restore paths
+    // (which read the pref as the step's availability) always pass; membership in the
+    // rotor is governed by the Rotor Items configuration, as for every ENGINE item.
+    DIRECT_TOUCH(
+        R.string.pref_selector_direct_touch_key,
+        R.string.selector_direct_touch,
+        R.bool.pref_selector_direct_touch_default),
     SCROLLING_SEQUENTIAL(
         R.string.pref_selector_scroll_seq_key,
         R.string.selector_scroll_seq,
@@ -931,6 +947,11 @@ public class SelectorController implements UserInputEventListener {
         actionDescription = context.getString(R.string.title_pref_selector_audio_focus);
         hint = getAdjustSelectedSettingGestures();
       }
+      case DIRECT_TOUCH -> {
+        // HAROLD (layer 4, Batch O).
+        actionDescription = context.getString(R.string.title_harold_rotor_item_direct_touch);
+        hint = getAdjustSelectedSettingGestures();
+      }
       case SCROLLING_SEQUENTIAL -> {
         actionDescription = context.getString(R.string.title_pref_support_scroll_seq);
         hint = getAdjustSelectedSettingGestures();
@@ -1651,7 +1672,56 @@ public class SelectorController implements UserInputEventListener {
         filteredSettingsBuilder.add(setting);
       }
     }
+    // HAROLD (layer 4, Batch O; spec section 9, Q6): in node-poor contexts (games and
+    // other canvas-style apps — exactly where Direct Touch matters), surface the Direct
+    // Touch step even when the user left it unchecked in Rotor Items, as long as the
+    // item exists in their configuration and is not hidden in this context.
+    if (!addedSettings.contains(Setting.DIRECT_TOUCH)
+        && !hiddenSettings.contains(Setting.DIRECT_TOUCH)
+        && rotorConfiguration.orderedItems.contains(RotorItem.DIRECT_TOUCH)
+        && isNodePoorContext(node)) {
+      filteredSettingsBuilder.add(Setting.DIRECT_TOUCH);
+    }
     return filteredSettingsBuilder.build();
+  }
+
+  /**
+   * HAROLD (layer 4, Batch O): whether the current context is node-poor — at most {@link
+   * #NODE_POOR_THRESHOLD} accessibility nodes in the active window (or no focus node at
+   * all, the pure-canvas case). Counting stops at the threshold; any failure reads as
+   * not node-poor, so the step is never surfaced on a guess.
+   */
+  private boolean isNodePoorContext(@Nullable AccessibilityNodeInfoCompat node) {
+    if (node == null) {
+      return true;
+    }
+    try {
+      AccessibilityNodeInfoCompat root =
+          node.getWindow() == null ? null : node.getWindow().getRoot();
+      if (root == null) {
+        root = node;
+      }
+      int count = 0;
+      ArrayDeque<AccessibilityNodeInfoCompat> stack = new ArrayDeque<>();
+      stack.push(root);
+      while (!stack.isEmpty()) {
+        AccessibilityNodeInfoCompat current = stack.pop();
+        count++;
+        if (count > NODE_POOR_THRESHOLD) {
+          return false;
+        }
+        for (int i = 0; i < current.getChildCount(); i++) {
+          AccessibilityNodeInfoCompat child = current.getChild(i);
+          if (child != null) {
+            stack.push(child);
+          }
+        }
+      }
+      return true;
+    } catch (Exception e) {
+      LogUtils.w(TAG, "isNodePoorContext failed; not surfacing Direct Touch.");
+      return false;
+    }
   }
 
   /** Returns the cached Rotor Items configuration, loading it on first use. */
@@ -1696,6 +1766,7 @@ public class SelectorController implements UserInputEventListener {
       case GRANULARITY_WEB_CHECKBOXES -> Setting.GRANULARITY_WEB_CHECKBOXES;
       case GRANULARITY_WEB_GRAPHICS -> Setting.GRANULARITY_WEB_GRAPHICS;
       case GRANULARITY_TYPO -> Setting.GRANULARITY_TYPO;
+      case DIRECT_TOUCH -> Setting.DIRECT_TOUCH;
       case NONE -> null;
     };
   }
@@ -1901,6 +1972,12 @@ public class SelectorController implements UserInputEventListener {
       }
       case AUDIO_FOCUS -> {
         switchOnOrOffAudioDucking(eventId);
+        return;
+      }
+      case DIRECT_TOUCH -> {
+        // HAROLD (layer 4, Batch O): the Direct Touch step is a toggle, not an
+        // adjustment — either swipe direction issues the same toggle.
+        toggleDirectTouch(eventId);
         return;
       }
       case SCROLLING_SEQUENTIAL -> {
@@ -2303,6 +2380,14 @@ public class SelectorController implements UserInputEventListener {
   }
 
   /** Switch on or off audio ducking. */
+  /**
+   * HAROLD (layer 4, Batch O): issues the Direct Touch toggle to PassThroughModeActor,
+   * which owns the session and speaks "Direct Touch on"/"Direct Touch off".
+   */
+  private void toggleDirectTouch(EventId eventId) {
+    pipeline.returnFeedback(eventId, Feedback.passThroughMode(DIRECT_TOUCH_TOGGLE));
+  }
+
   private void switchOnOrOffAudioDucking(EventId eventId) {
     Resources res = context.getResources();
     boolean audioFocusOn =
