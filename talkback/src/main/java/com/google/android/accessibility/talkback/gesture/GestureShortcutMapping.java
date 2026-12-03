@@ -530,6 +530,15 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
     // HAROLD: speech on/off toggle (layer 2, item 7). The three-finger double-tap gesture
     // that calls it is layer 4; this action is its single entry point until then.
     TOGGLE_SPEECH(R.string.shortcut_value_toggle_speech, R.string.shortcut_toggle_speech),
+    // HAROLD: layer 4 actions (Batch B). WHERE_AM_I is the three-finger tap ("Where am
+    // I?"), MAGIC_TAP the two-finger double-tap, LABEL_FOCUSED_ITEM the two-finger
+    // double-tap-and-hold. SCRUB_BACK is performed by the Scrub gesture (its detector
+    // lands in Batch F) and can also be bound to a gesture or key directly.
+    WHERE_AM_I(R.string.shortcut_value_where_am_i, R.string.shortcut_where_am_i),
+    MAGIC_TAP(R.string.shortcut_value_magic_tap, R.string.shortcut_magic_tap),
+    SCRUB_BACK(R.string.shortcut_value_scrub_back, R.string.shortcut_scrub_back),
+    LABEL_FOCUSED_ITEM(
+        R.string.shortcut_value_label_focused_item, R.string.shortcut_label_focused_item),
     ANNOUNCE_PHONETIC_PRONUNCIATION(
         R.string.shortcut_value_announce_phonetic_pronunciation,
         R.string.shortcut_announce_phonetic_pronunciation),
@@ -914,6 +923,18 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
           action = context.getString(R.string.shortcut_value_print_node_tree);
         }
 
+        // HAROLD: Back-mode pref (layer 4, Batch B; decision 6, default Scrub). When the
+        // mode excludes the angle gesture, a down-then-left binding to Back resolves to
+        // unassigned at mapping time. Only the Back binding is gated: a user's remap of
+        // down-then-left to any other action is untouched, because the pref governs
+        // Back's doors, not the gesture itself. The Scrub side is gated in Batch F,
+        // where the Scrub detector lands.
+        if (gesture == TalkBackGesture.SWIPE_DOWN_AND_LEFT
+            && TextUtils.equals(action, context.getString(R.string.shortcut_value_back))
+            && !isBackModeAngleAllowed()) {
+          action = actionUnassigned;
+        }
+
         GestureCollector gestureCollector;
         if (actionToGestureMap.containsKey(action)) {
           gestureCollector = actionToGestureMap.get(action);
@@ -957,6 +978,21 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
       }
     }
     fingerprintGestureIdToActionKey = newFingerPrintGestureIdToActionKey;
+  }
+
+  /**
+   * HAROLD: whether the Back-mode pref allows the angle (down-then-left) door for Back.
+   * The pref is a string — "scrub" (the default), "angle", or "both" — and the angle door
+   * is allowed in Angle and Both modes. Read on every map load; the map reloads on any
+   * preference change, so the Batch I settings row will take effect live.
+   */
+  private boolean isBackModeAngleAllowed() {
+    String mode =
+        prefs.getString(
+            context.getString(R.string.pref_harold_back_mode_key),
+            context.getString(R.string.pref_harold_back_mode_default));
+    return TextUtils.equals(mode, context.getString(R.string.pref_harold_back_mode_value_angle))
+        || TextUtils.equals(mode, context.getString(R.string.pref_harold_back_mode_value_both));
   }
 
   private boolean skipGestureForRTL(TalkBackGesture gesture) {
