@@ -62,6 +62,59 @@ public class AdvancedSettingFragment extends TalkbackBaseFragment {
     super.onResume();
     updateTouchExplorationState();
     updateTimeFeedbackFormatPreference();
+    updateBatteryPhrasingPreference();
+  }
+
+  /**
+   * HAROLD (Decision 23): the battery-phrasing row's displayed entry must agree with what
+   * Harold actually speaks. Speech derives the phrasing when the user has never picked
+   * one — VoiceOver Familiar defaults to "Battery power", every other gesture style to
+   * "Battery level" (see Mappers.haroldBatterySentence) — while this ListPreference's
+   * static XML default is "level", so under the VoiceOver style the row would display
+   * "Battery level" while Harold says "Battery power". This summary provider resolves
+   * the same effective phrasing (an explicit stored choice always wins) and displays its
+   * entry. Display-only: nothing is written to preferences here, so the speech-side
+   * derivation keeps following the active preset until the user picks a phrasing.
+   */
+  private void updateBatteryPhrasingPreference() {
+    final ListPreference batteryPhrasingPref =
+        findPreference(getString(R.string.pref_harold_battery_phrasing_key));
+    if (batteryPhrasingPref != null) {
+      batteryPhrasingPref.setSummaryProvider(preference -> getSummaryForBatteryPhrasing());
+    }
+  }
+
+  private String getSummaryForBatteryPhrasing() {
+    final Resources resources = getResources();
+    final String phrasingKey = getString(R.string.pref_harold_battery_phrasing_key);
+    final String effectivePhrasing;
+    if (prefs.contains(phrasingKey)) {
+      effectivePhrasing =
+          SharedPreferencesUtils.getStringPref(
+              prefs,
+              resources,
+              R.string.pref_harold_battery_phrasing_key,
+              R.string.pref_harold_battery_phrasing_default);
+    } else {
+      String preset =
+          SharedPreferencesUtils.getStringPref(
+              prefs,
+              resources,
+              R.string.pref_harold_gesture_preset_key,
+              R.string.pref_harold_gesture_preset_default);
+      effectivePhrasing =
+          getString(R.string.pref_harold_gesture_preset_value_voiceover).equals(preset)
+              ? "power"
+              : "level";
+    }
+    String[] values = resources.getStringArray(R.array.pref_harold_battery_phrasing_values);
+    String[] entries = resources.getStringArray(R.array.pref_harold_battery_phrasing_entries);
+    for (int i = 0; i < values.length && i < entries.length; i++) {
+      if (values[i].equals(effectivePhrasing)) {
+        return entries[i];
+      }
+    }
+    return entries.length > 0 ? entries[0] : "";
   }
 
   private void updateTimeFeedbackFormatPreference() {
