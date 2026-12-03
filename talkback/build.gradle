@@ -3,7 +3,7 @@ apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply from: "../shared.gradle"
 
 dependencies {
-    implementation files(rootProject.file('proguard/prebuilt/proguard-annotations.jar'))
+    implementation project(':proguard')
     implementation project(':utils')
     implementation project(':brailleime')
     implementation project(':brailleinterfaces')
