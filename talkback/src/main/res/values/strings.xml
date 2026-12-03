@@ -286,10 +286,6 @@
     <string name="harold_rotor_action_move_up">Move up</string>
     <string name="harold_rotor_action_move_down">Move down</string>
     <string name="harold_image_recognition_rotor_caption">Select which actions appear in the Image Recognition rotor.</string>
-    <!-- HAROLD LAYER 4, BATCH E (rotor engine): the binding-gap statements plan section 4.3
-         requires in the Articles and Direct Touch rows' summaries. -->
-    <string name="summary_harold_rotor_item_articles_note">In web content this steps by list items; Harold has no separate articles step</string>
-    <string name="summary_harold_rotor_item_direct_touch_note">No rotor step in Harold 1.0; direct touch is the one-shot passthrough gesture</string>
     <!-- The 50 Rotor Items, in the photographed default order. -->
     <string name="title_harold_rotor_item_characters">Characters</string>
     <string name="title_harold_rotor_item_words">Words</string>
@@ -354,6 +350,170 @@
     <string name="title_harold_image_recognition_item_explore_screen">Explore Screen</string>
     <string name="title_harold_image_recognition_item_intelligent_screen_description">Intelligent Screen Description</string>
     <string name="title_harold_image_recognition_item_save_intelligent_image_description">Save Intelligent Image Description</string>
+
+    <!-- HAROLD LAYER 4, BATCH I (main settings page, decision 13; plan section 4.1). -->
+    <!--
+      Source: Harold's main settings page, rebuilt to the photographed VoiceOver layout
+      (reference photos 9, 33-34, 36, 39-44) with Harold's name and wording.
+      Description: Shown in Harold settings. [CHAR LIMIT=NONE]
+    -->
+    <string name="pref_harold_master_key">pref_harold_master_key</string>
+    <string name="pref_harold_master_caption_key">pref_harold_master_caption_key</string>
+    <string name="pref_harold_section_text_key">pref_harold_section_text_key</string>
+    <string name="pref_harold_section_cursor_key">pref_harold_section_cursor_key</string>
+    <string name="title_harold_master">Harold</string>
+    <string name="value_harold_master_on">On</string>
+    <string name="value_harold_master_off">Off</string>
+    <string name="summary_harold_master_caption">Harold speaks items on the screen:\n• Tap once to select an item.\n• Double-tap to activate the selected item.</string>
+    <string name="pref_harold_learn_more_key">pref_harold_learn_more_key</string>
+    <string name="title_harold_learn_more">Learn more...</string>
+    <string name="pref_harold_whats_new_key">pref_harold_whats_new_key</string>
+    <string name="title_harold_whats_new">What\'s new in Harold</string>
+    <string name="pref_harold_tutorial_key">pref_harold_tutorial_key</string>
+    <string name="title_harold_practice">Harold Practice</string>
+    <string name="title_harold_tutorial">Harold Tutorial</string>
+    <string name="title_harold_speaking_rate">Speaking Rate</string>
+    <string name="summary_harold_speaking_rate_hint">Adjusts the speaking rate of the current voice.</string>
+    <string name="pref_harold_speech_key">pref_harold_speech_key</string>
+    <string name="title_harold_speech">Speech</string>
+    <string name="pref_harold_braille_key">pref_harold_braille_key</string>
+    <string name="title_harold_braille">Braille</string>
+    <string name="pref_harold_recognition_key">pref_harold_recognition_key</string>
+    <string name="title_harold_recognition">Harold Recognition</string>
+    <string name="title_harold_audio">Audio</string>
+    <string name="title_harold_commands">Commands</string>
+    <string name="title_harold_typing">Typing</string>
+    <string name="pref_harold_quick_settings_key">pref_harold_quick_settings_key</string>
+    <string name="title_harold_quick_settings">Quick Settings</string>
+    <string name="summary_harold_quick_settings_caption">Quick settings allows you to access Harold settings at any time. Access quick settings with two-finger quadruple tap.</string>
+    <string name="pref_harold_navigation_style_key">pref_harold_navigation_style_key</string>
+    <string name="title_harold_navigation_style">Navigation Style</string>
+    <string name="pref_harold_navigation_style_default">flat</string>
+    <string-array name="pref_harold_navigation_style_entries">
+      <item>Flat</item>
+      <item>Grouped</item>
+    </string-array>
+    <string-array name="pref_harold_navigation_style_values">
+      <item>flat</item>
+      <item>grouped</item>
+    </string-array>
+    <string name="pref_harold_navigate_images_key">pref_harold_navigate_images_key</string>
+    <string name="title_harold_navigate_images">Navigate Images</string>
+    <string name="pref_harold_navigate_images_default">always</string>
+    <string-array name="pref_harold_navigate_images_entries">
+      <item>Always</item>
+      <item>Only With Descriptions</item>
+      <item>Never</item>
+    </string-array>
+    <string-array name="pref_harold_navigate_images_values">
+      <item>always</item>
+      <item>descriptions</item>
+      <item>never</item>
+    </string-array>
+    <string name="title_harold_section_text">Text</string>
+    <string name="pref_harold_text_exploration_key">pref_harold_text_exploration_key</string>
+    <string name="title_harold_text_exploration">Text Exploration</string>
+    <string name="pref_harold_text_exploration_default">paragraph</string>
+    <string-array name="pref_harold_text_exploration_entries">
+      <item>Character</item>
+      <item>Word</item>
+      <item>Line</item>
+      <item>Paragraph</item>
+    </string-array>
+    <string-array name="pref_harold_text_exploration_values">
+      <item>character</item>
+      <item>word</item>
+      <item>line</item>
+      <item>paragraph</item>
+    </string-array>
+    <string name="pref_harold_text_navigation_key">pref_harold_text_navigation_key</string>
+    <string name="title_harold_text_navigation">Text Navigation</string>
+    <string name="pref_harold_text_navigation_default">element</string>
+    <string-array name="pref_harold_text_navigation_entries">
+      <item>Element</item>
+      <item>Headings</item>
+      <item>Links</item>
+      <item>Controls</item>
+      <item>Landmarks</item>
+      <item>Windows</item>
+    </string-array>
+    <string-array name="pref_harold_text_navigation_values">
+      <item>element</item>
+      <item>headings</item>
+      <item>links</item>
+      <item>controls</item>
+      <item>landmarks</item>
+      <item>windows</item>
+    </string-array>
+    <string name="title_harold_section_cursor">Cursor</string>
+    <string name="title_harold_large_cursor">Large Cursor</string>
+    <string name="pref_harold_cursor_visibility_key">pref_harold_cursor_visibility_key</string>
+    <string name="title_harold_cursor_visibility">Cursor Visibility</string>
+    <string name="pref_harold_cursor_visibility_default">show</string>
+    <string-array name="pref_harold_cursor_visibility_entries">
+      <item>Show Cursor</item>
+      <item>Hide Cursor</item>
+    </string-array>
+    <string-array name="pref_harold_cursor_visibility_values">
+      <item>show</item>
+      <item>hide</item>
+    </string-array>
+    <string name="title_harold_caption_panel">Caption Panel</string>
+    <string name="pref_harold_delay_before_selection_key">pref_harold_delay_before_selection_key</string>
+    <string name="title_harold_delay_before_selection">Delay before Selection</string>
+    <string name="pref_harold_delay_before_selection_default">0</string>
+    <string-array name="pref_harold_delay_before_selection_entries">
+      <item>0s</item>
+      <item>0.5s</item>
+      <item>1s</item>
+      <item>2s</item>
+      <item>3s</item>
+      <item>5s</item>
+    </string-array>
+    <string-array name="pref_harold_delay_before_selection_values">
+      <item>0</item>
+      <item>500</item>
+      <item>1000</item>
+      <item>2000</item>
+      <item>3000</item>
+      <item>5000</item>
+    </string-array>
+    <string name="pref_harold_double_tap_timeout_key">pref_harold_double_tap_timeout_key</string>
+    <string name="title_harold_double_tap_timeout">Double-tap Timeout</string>
+    <string name="pref_harold_double_tap_timeout_default">350</string>
+    <string-array name="pref_harold_double_tap_timeout_entries">
+      <item>0.20s</item>
+      <item>0.25s</item>
+      <item>0.30s</item>
+      <item>0.35s</item>
+      <item>0.40s</item>
+      <item>0.50s</item>
+      <item>0.60s</item>
+    </string-array>
+    <string-array name="pref_harold_double_tap_timeout_values">
+      <item>200</item>
+      <item>250</item>
+      <item>300</item>
+      <item>350</item>
+      <item>400</item>
+      <item>500</item>
+      <item>600</item>
+    </string-array>
+    <string name="pref_harold_reset_settings_key">pref_harold_reset_settings_key</string>
+    <string name="title_harold_reset_settings">Reset Harold Settings</string>
+    <string name="message_harold_reset_settings_confirm">Reset all Harold settings to their defaults? Gesture assignments return to the Hybrid layout.</string>
+    <string name="harold_announce_settings_reset">Harold settings have been reset.</string>
+    <string name="title_pref_harold_back_mode">Back mode</string>
+    <string-array name="pref_harold_back_mode_entries">
+      <item>Scrub</item>
+      <item>Angle</item>
+      <item>Both</item>
+    </string-array>
+    <string-array name="pref_harold_back_mode_values">
+      <item>@string/pref_harold_back_mode_value_scrub</item>
+      <item>@string/pref_harold_back_mode_value_angle</item>
+      <item>@string/pref_harold_back_mode_value_both</item>
+    </string-array>
 
   <!-- Template for language options menu item-->
   <string name="template_language_options_menu_item"><xliff:g id="language">%1$s</xliff:g> (<xliff:g id="country">%2$s</xliff:g>)</string>
