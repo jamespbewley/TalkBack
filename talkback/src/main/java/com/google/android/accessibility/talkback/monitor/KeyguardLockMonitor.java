@@ -24,7 +24,9 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import com.google.android.accessibility.talkback.Feedback;
@@ -37,16 +39,34 @@ import com.google.android.accessibility.utils.output.SpeechController.SpeakOptio
 import com.google.android.libraries.accessibility.utils.log.LogUtils;
 
 /**
- * HAROLD: announces "Screen locked" when the keyguard actually engages (James, 2026-12-02).
+ * HAROLD: announces "Screen locked" when the keyguard actually engages and "Screen unlocked"
+ * on the real locked-to-unlocked transition (James, 2026-12-02).
  *
- * <p>The base announces "Screen off", but screen-off is not lock: with a lock delay, the
- * keyguard engages later, silently. On API 33+ this monitor uses {@link
- * KeyguardManager.KeyguardLockedStateListener} for exact lock transitions; on older versions
- * it falls back to checking the keyguard state when the screen turns off.
+ * <p>Why this does not use {@code KeyguardManager.KeyguardLockedStateListener}: registering
+ * that listener requires {@code android.permission.SUBSCRIBE_TO_KEYGUARD_LOCKED_STATE}, whose
+ * protection level is {@code signature|module|role}. An app signed with a user's own key can
+ * never hold it, so registration throws {@code SecurityException} on every install like
+ * Harold's. The first version of this monitor made exactly that call inside a try/catch, the
+ * catch swallowed the exception, and the monitor was silently dead on device — neither
+ * announcement ever fired. (Verified against the API reference and the AOSP framework
+ * manifest, 2026-12-03.)
  *
- * <p>Unlock is deliberately NOT spoken here: the base's {@code ACTION_USER_PRESENT} path in
- * {@link RingerModeAndScreenMonitor} already fires on the real locked-to-unlocked transition,
- * and its string now reads "Screen unlocked." Speaking here too would double the announcement.
+ * <p>Mechanism instead — plain broadcasts any app may receive: on {@code ACTION_SCREEN_OFF},
+ * poll {@link KeyguardManager#isKeyguardLocked()} on a short schedule (first check after a
+ * brief settle delay, then every couple of seconds for a bounded window) and speak the first
+ * time the keyguard is observed engaged. The settle delay also guarantees the speech is
+ * enqueued after {@code RingerModeAndScreenMonitor}'s screen-off handling has run its {@code
+ * clearQueues()}, which would otherwise wipe it. On {@code ACTION_USER_PRESENT} — the real
+ * locked-to-unlocked transition — speak "Screen unlocked." if a lock engagement was observed
+ * (or seeded) beforehand. The base's own copy of the unlock announcement in {@code
+ * RingerModeAndScreenMonitor} is suppressed via {@code setSuppressDeviceUnlockedSpeech} so
+ * the line is never spoken twice.
+ *
+ * <p>Known limit, accepted: a keyguard that engages later than the check window after
+ * screen-off (a very long lock delay) is missed, as is a lock-unlock cycle that completes
+ * inside the first settle delay (no lock screen was ever really presented). The base's
+ * "Screen off." line is untouched: screen-off and lock are different events, and both are
+ * announced, in that order.
  *
  * <p>Also speaks Harold's fingerprint sensor location guidance right after "Screen locked"
  * (every lock screen appearance, per James, with a settings off switch) on devices with a
@@ -58,18 +78,39 @@ import com.google.android.libraries.accessibility.utils.log.LogUtils;
 public class KeyguardLockMonitor {
   private static final String TAG = "KeyguardLockMonitor";
 
+  // Delay before the first isKeyguardLocked() check after screen-off: long enough for the
+  // keyguard to engage on an immediate lock and for the base's screen-off queue clear to
+  // have run; short enough that "Screen locked" still lands as part of the lock moment.
+  private static final long FIRST_CHECK_DELAY_MS = 600;
+  // Re-check cadence while the screen stays off and no engagement has been observed yet
+  // (covers the system's "lock after screen off" delay settings).
+  private static final long RECHECK_INTERVAL_MS = 2000;
+  // Total window after screen-off during which engagement is watched for.
+  private static final long CHECK_WINDOW_MS = 30000;
+
   private final TalkBackService service;
   private final FeedbackReturner pipeline;
   private final KeyguardManager keyguardManager;
+  private final Handler handler = new Handler(Looper.getMainLooper());
 
   private boolean started = false;
   // The lock state as last observed, so only transitions speak. Seeded silently at start:
   // at cold boot the device *starts* locked (a state, not a transition), and "Screen locked"
-  // must not race "Harold starting".
+  // must not race "Harold starting". The seed does count as a known locked state for the
+  // unlock side: the first real unlock after boot is a real transition and is announced.
   private boolean lastKnownLocked = false;
 
-  @Nullable private KeyguardManager.KeyguardLockedStateListener lockedStateListener;
-  @Nullable private BroadcastReceiver fallbackReceiver;
+  @Nullable private BroadcastReceiver receiver;
+  private boolean checkingForLock = false;
+  private long screenOffTimeMs = 0;
+
+  private final Runnable lockCheckRunnable =
+      new Runnable() {
+        @Override
+        public void run() {
+          checkForLockEngagement();
+        }
+      };
 
   public KeyguardLockMonitor(TalkBackService service, FeedbackReturner pipeline) {
     this.service = service;
@@ -84,35 +125,26 @@ public class KeyguardLockMonitor {
     started = true;
     try {
       lastKnownLocked = keyguardManager.isKeyguardLocked();
-      if (Build.VERSION.SDK_INT >= 33) {
-        lockedStateListener = this::onLockedStateChanged;
-        keyguardManager.addKeyguardLockedStateListener(
-            ContextCompat.getMainExecutor(service), lockedStateListener);
-      } else {
-        // Pre-33 fallback: check the keyguard at screen-off (lock engagement with no delay is
-        // simultaneous; with a delay this misses the later engagement — the known limit of
-        // the fallback, accepted in the layer-2 plan).
-        fallbackReceiver =
-            new BroadcastReceiver() {
-              @Override
-              public void onReceive(Context context, Intent intent) {
-                if (intent == null) {
-                  return;
-                }
-                if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
-                  if (keyguardManager.isKeyguardLocked()) {
-                    onLockedStateChanged(true);
-                  }
-                } else if (Intent.ACTION_USER_PRESENT.equals(intent.getAction())) {
-                  lastKnownLocked = false;
-                }
+      receiver =
+          new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+              if (intent == null || intent.getAction() == null) {
+                return;
               }
-            };
-        IntentFilter filter = new IntentFilter();
-        filter.addAction(Intent.ACTION_SCREEN_OFF);
-        filter.addAction(Intent.ACTION_USER_PRESENT);
-        ContextCompat.registerReceiver(service, fallbackReceiver, filter, RECEIVER_NOT_EXPORTED);
-      }
+              switch (intent.getAction()) {
+                case Intent.ACTION_SCREEN_OFF -> onScreenOff();
+                case Intent.ACTION_SCREEN_ON -> cancelLockChecks();
+                case Intent.ACTION_USER_PRESENT -> onUserPresent();
+                default -> {}
+              }
+            }
+          };
+      IntentFilter filter = new IntentFilter();
+      filter.addAction(Intent.ACTION_SCREEN_OFF);
+      filter.addAction(Intent.ACTION_SCREEN_ON);
+      filter.addAction(Intent.ACTION_USER_PRESENT);
+      ContextCompat.registerReceiver(service, receiver, filter, RECEIVER_NOT_EXPORTED);
     } catch (Exception e) {
       LogUtils.w(TAG, "Unable to start the keyguard lock monitor: %s", e);
     }
@@ -123,30 +155,63 @@ public class KeyguardLockMonitor {
       return;
     }
     started = false;
+    cancelLockChecks();
     try {
-      if (lockedStateListener != null && keyguardManager != null) {
-        keyguardManager.removeKeyguardLockedStateListener(lockedStateListener);
-        lockedStateListener = null;
-      }
-      if (fallbackReceiver != null) {
-        service.unregisterReceiver(fallbackReceiver);
-        fallbackReceiver = null;
+      if (receiver != null) {
+        service.unregisterReceiver(receiver);
+        receiver = null;
       }
     } catch (Exception e) {
       LogUtils.w(TAG, "Unable to stop the keyguard lock monitor: %s", e);
     }
   }
 
-  private void onLockedStateChanged(boolean locked) {
+  private void onScreenOff() {
     try {
-      if (locked == lastKnownLocked) {
+      if (lastKnownLocked) {
         return;
       }
-      lastKnownLocked = locked;
-      if (!locked) {
-        // Unlock speech is owned by the ACTION_USER_PRESENT path ("Screen unlocked.").
+      checkingForLock = true;
+      screenOffTimeMs = SystemClock.uptimeMillis();
+      handler.removeCallbacks(lockCheckRunnable);
+      handler.postDelayed(lockCheckRunnable, FIRST_CHECK_DELAY_MS);
+    } catch (Exception e) {
+      LogUtils.w(TAG, "Unable to schedule the lock check: %s", e);
+    }
+  }
+
+  private void checkForLockEngagement() {
+    try {
+      if (!checkingForLock || keyguardManager == null) {
         return;
       }
+      if (keyguardManager.isKeyguardLocked()) {
+        checkingForLock = false;
+        onLockEngaged();
+        return;
+      }
+      if (SystemClock.uptimeMillis() - screenOffTimeMs < CHECK_WINDOW_MS) {
+        handler.postDelayed(lockCheckRunnable, RECHECK_INTERVAL_MS);
+      } else {
+        checkingForLock = false;
+      }
+    } catch (Exception e) {
+      checkingForLock = false;
+      LogUtils.w(TAG, "Unable to check the keyguard state: %s", e);
+    }
+  }
+
+  private void cancelLockChecks() {
+    checkingForLock = false;
+    handler.removeCallbacks(lockCheckRunnable);
+  }
+
+  private void onLockEngaged() {
+    try {
+      if (lastKnownLocked) {
+        return;
+      }
+      lastKnownLocked = true;
       SpeakOptions speakOptions =
           SpeakOptions.create()
               .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
@@ -156,7 +221,32 @@ public class KeyguardLockMonitor {
           Feedback.speech(service.getString(R.string.value_harold_screen_locked), speakOptions));
       announceFingerprintGuidance();
     } catch (Exception e) {
-      LogUtils.w(TAG, "Unable to announce the lock state change: %s", e);
+      LogUtils.w(TAG, "Unable to announce the lock: %s", e);
+    }
+  }
+
+  private void onUserPresent() {
+    try {
+      cancelLockChecks();
+      if (!lastKnownLocked) {
+        // No lock engagement was observed (e.g. Smart Lock kept the device unlocked, or a
+        // swipe-only keyguard): not a locked-to-unlocked transition, so stay silent —
+        // James's rule is that "Screen unlocked" belongs to the real transition only.
+        return;
+      }
+      lastKnownLocked = false;
+      // Same speech options the base used for this line, so it behaves identically in the
+      // speech queue; the base's own copy is suppressed (see TalkBackService).
+      SpeakOptions speakOptions =
+          SpeakOptions.create()
+              .setQueueMode(
+                  SpeechController.QUEUE_MODE_INTERRUPT_AND_UNINTERRUPTIBLE_BY_NEW_SPEECH)
+              .setFlags(FeedbackItem.FLAG_SKIP_DUPLICATE);
+      pipeline.returnFeedback(
+          EVENT_ID_UNTRACKED,
+          Feedback.speech(service.getString(R.string.value_device_unlocked), speakOptions));
+    } catch (Exception e) {
+      LogUtils.w(TAG, "Unable to announce the unlock: %s", e);
     }
   }
 
