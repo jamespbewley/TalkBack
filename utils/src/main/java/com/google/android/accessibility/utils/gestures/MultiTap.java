@@ -81,7 +81,10 @@ public class MultiTap extends GestureMatcher {
     touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
     int deltaTapTimeout = context.getResources().getInteger(R.integer.config_tap_timeout_delta);
     tapTimeout = ViewConfiguration.getTapTimeout() + deltaTapTimeout;
-    doubleTapTimeout = GestureConfiguration.DOUBLE_TAP_TIMEOUT_MS;
+    // HAROLD (layer 4, Batch I): the double-tap window comes from the config provider
+    // (the Double-tap Timeout setting) instead of the static constant; the provider's
+    // default is the constant, so unconfigured timing is unchanged.
+    doubleTapTimeout = configProvider.getDoubleTapTimeoutMillis();
   }
 
   @Override
