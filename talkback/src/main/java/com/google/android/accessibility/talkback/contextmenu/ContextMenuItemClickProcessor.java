@@ -48,6 +48,7 @@ import com.google.android.accessibility.talkback.preference.base.VerbosityPrefFr
 import com.google.android.accessibility.utils.Performance.EventId;
 import com.google.android.accessibility.utils.SharedPreferencesUtils;
 import com.google.android.accessibility.utils.output.FeedbackItem;
+import com.google.android.accessibility.utils.output.SpeechController;
 import com.google.android.accessibility.utils.output.SpeechController.SpeakOptions;
 import com.google.android.libraries.accessibility.utils.log.LogUtils;
 
@@ -103,7 +104,8 @@ public class ContextMenuItemClickProcessor {
         || (itemId == R.id.screen_search)
         || (itemId == R.id.voice_commands)
         || (itemId == R.id.braille_display_settings)
-        || (itemId == R.id.show_keyboard_shortcuts);
+        || (itemId == R.id.show_keyboard_shortcuts)
+        || (itemId == R.id.harold_toggle_speech);
   }
 
   public boolean onMenuItemClicked(MenuItem menuItem) {
@@ -177,9 +179,43 @@ public class ContextMenuItemClickProcessor {
           prefs, service.getResources(), R.string.pref_speak_time_key, false);
     } else if (itemId == R.id.show_keyboard_shortcuts) {
       pipeline.returnFeedback(eventId, Feedback.keyboard(SHOW_KEYBOARD_SHORTCUTS_DIALOG));
+    } else if (itemId == R.id.harold_toggle_speech) {
+      // HAROLD: Speech on/off in the Harold menu (layer 4, Batch B2) — the discoverable
+      // second door to the same layer-2 toggle the three-finger double-tap invokes.
+      toggleSpeech(eventId);
     }
 
     return true;
+  }
+
+  /**
+   * HAROLD: toggles speech on and off — the same entry point as the gesture and keyboard
+   * toggles (layer 2, item 7). "Speech off" is spoken first and the mute applied on
+   * utterance completion; unmuting happens before "Speech on" is spoken. Speech only —
+   * sound feedback is never muted, and the mute does not persist across restarts.
+   */
+  private void toggleSpeech(EventId eventId) {
+    try {
+      SpeechController speechController = service.getSpeechController();
+      if (speechController.isMute()) {
+        speechController.setMute(false);
+        pipeline.returnFeedback(
+            eventId,
+            Feedback.speech(
+                service.getString(R.string.value_harold_speech_on),
+                SpeakOptions.create().setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)));
+        return;
+      }
+      SpeakOptions options =
+          SpeakOptions.create()
+              .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
+              .setCompletedAction((int status) -> speechController.setMute(true));
+      pipeline.returnFeedback(
+          eventId, Feedback.speech(service.getString(R.string.value_harold_speech_off), options));
+    } catch (Exception e) {
+      // Stability rule: a failed toggle logs and skips; it never blocks the menu.
+      LogUtils.w(TAG, "Unable to toggle speech: %s", e);
+    }
   }
 
   private void onManuallyChangeSetting(@StringRes int key) {
