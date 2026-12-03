@@ -5,8 +5,10 @@
   which the preference framework persists to the keys Batch E's rotor engine
   reads. The two recognition rows share RecognitionRotorFragment; each row's
   <extra> is forwarded to the started fragment as its arguments and selects
-  which rotor it shows. The photographed Edit Apps on Home Screen and Direct
-  Touch Apps rows are omitted (plan section 4.2, NOT-COVERED, Q14).
+  which rotor it shows. The photographed Edit Apps on Home Screen row is
+  omitted (plan section 4.2, NOT-COVERED, Q14). The Direct Touch Apps row was
+  omitted in Batch D and is RESTORED by Batch O, which also adds the two
+  Direct Touch rows of the Direct Touch spec (section 5.2) after the switches.
 -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
@@ -41,4 +43,23 @@
       android:key="@string/pref_harold_use_edit_rotor_key"
       android:title="@string/title_pref_harold_use_edit_rotor"
       android:summary="@string/summary_pref_harold_use_edit_rotor" />
+  <!-- HAROLD (layer 4, Batch O): Direct Touch rows (spec sections 5.1 and 5.2). -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:key="@string/pref_harold_direct_touch_apps_link_key"
+      android:title="@string/title_harold_direct_touch_apps"
+      android:summary="@string/summary_harold_direct_touch_apps"
+      android:fragment="com.google.android.accessibility.talkback.preference.base.DirectTouchAppsFragment" >
+  </com.google.android.accessibility.material.preference.AccessibilitySuitePreference>
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="true"
+      android:key="@string/pref_harold_direct_touch_exit_on_leave_key"
+      android:title="@string/title_pref_harold_direct_touch_exit_on_leave"
+      android:summary="@string/summary_pref_harold_direct_touch_exit_on_leave" />
+  <ListPreference
+      android:key="@string/pref_harold_direct_touch_timeout_key"
+      android:title="@string/title_pref_harold_direct_touch_timeout"
+      android:summary="%s"
+      android:defaultValue="never"
+      android:entries="@array/pref_harold_direct_touch_timeout_entries"
+      android:entryValues="@array/pref_harold_direct_touch_timeout_values" />
 </PreferenceScreen>
