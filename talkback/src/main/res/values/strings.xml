@@ -253,6 +253,104 @@
     <string name="error_harold_pronunciation_empty_word">Enter a word</string>
     <string name="error_harold_pronunciation_empty_pronunciation">Enter how the word should sound</string>
 
+    <!-- HAROLD LAYER 4, BATCH D (rotor settings). -->
+    <!--
+      Source: Harold rotor settings screens: the Rotor page, the Rotor Items page, and the
+      two recognition rotor pages.
+      Description: Shown in Harold settings. The Rotor Items labels and default checkmarks
+      are VoiceOver's photographed defaults (reference photos 1-8, 18-30, 35, 37-38),
+      adopted as Harold's defaults. [CHAR LIMIT=NONE]
+    -->
+    <string name="pref_harold_rotor_settings_key">pref_harold_rotor_settings_key</string>
+    <string name="title_pref_harold_rotor">Rotor</string>
+    <string name="summary_pref_harold_rotor">Set which items the rotor offers and how it behaves</string>
+    <string name="title_harold_rotor_items">Rotor Items</string>
+    <string name="title_harold_live_recognition_rotor">Live Recognition Rotor</string>
+    <string name="title_harold_image_recognition_rotor">Image Recognition Rotor</string>
+    <string name="pref_harold_rotor_items_link_key">pref_harold_rotor_items_link_key</string>
+    <string name="pref_harold_live_recognition_rotor_link_key">pref_harold_live_recognition_rotor_link_key</string>
+    <string name="pref_harold_image_recognition_rotor_link_key">pref_harold_image_recognition_rotor_link_key</string>
+    <string name="pref_harold_change_rotor_with_item_key">pref_harold_change_rotor_with_item_key</string>
+    <string name="title_pref_harold_change_rotor_with_item">Change Rotor with Item</string>
+    <string name="summary_pref_harold_change_rotor_with_item">Changes the selected rotor based on the focused item.</string>
+    <string name="pref_harold_use_edit_rotor_key">pref_harold_use_edit_rotor_key</string>
+    <string name="title_pref_harold_use_edit_rotor">Use Edit Rotor in Text Fields</string>
+    <string name="summary_pref_harold_use_edit_rotor">When focus lands on an editable text field, automatically select the Edit rotor.</string>
+    <string name="pref_harold_rotor_items_key">pref_harold_rotor_items_key</string>
+    <string name="pref_harold_rotor_items_category_key">pref_harold_rotor_items_category_key</string>
+    <string name="pref_harold_live_recognition_rotor_key">pref_harold_live_recognition_rotor_key</string>
+    <string name="pref_harold_image_recognition_rotor_key">pref_harold_image_recognition_rotor_key</string>
+    <string name="pref_harold_recognition_rotor_category_key">pref_harold_recognition_rotor_category_key</string>
+    <string name="harold_rotor_action_turn_on">Turn on</string>
+    <string name="harold_rotor_action_turn_off">Turn off</string>
+    <string name="harold_rotor_action_move_up">Move up</string>
+    <string name="harold_rotor_action_move_down">Move down</string>
+    <string name="harold_image_recognition_rotor_caption">Select which actions appear in the Image Recognition rotor.</string>
+    <!-- The 50 Rotor Items, in the photographed default order. -->
+    <string name="title_harold_rotor_item_characters">Characters</string>
+    <string name="title_harold_rotor_item_words">Words</string>
+    <string name="title_harold_rotor_item_lines">Lines</string>
+    <string name="title_harold_rotor_item_text_selection">Text Selection</string>
+    <string name="title_harold_rotor_item_speaking_rate">Speaking Rate</string>
+    <string name="title_harold_rotor_item_speech_volume">Speech Volume</string>
+    <string name="title_harold_rotor_item_audio_ducking">Audio Ducking</string>
+    <string name="title_harold_rotor_item_audio_ducking_amount">Audio Ducking Amount</string>
+    <string name="title_harold_rotor_item_punctuation">Punctuation</string>
+    <string name="title_harold_rotor_item_sounds">Sounds</string>
+    <string name="title_harold_rotor_item_hints">Hints</string>
+    <string name="title_harold_rotor_item_voices">Voices</string>
+    <string name="title_harold_rotor_item_braille_table">Braille Table</string>
+    <string name="title_harold_rotor_item_braille_auto_advance_speed">Braille Auto Advance Speed</string>
+    <string name="title_harold_rotor_item_activities">Activities</string>
+    <string name="title_harold_rotor_item_braille_screen_input">Braille Screen Input</string>
+    <string name="title_harold_rotor_item_handwriting">Handwriting</string>
+    <string name="title_harold_rotor_item_screen_recognition">Screen Recognition</string>
+    <string name="title_harold_rotor_item_toggle_live_regions">Toggle Live Regions and Announcements</string>
+    <string name="title_harold_rotor_item_containers">Containers</string>
+    <string name="title_harold_rotor_item_headings">Headings</string>
+    <string name="title_harold_rotor_item_links">Links</string>
+    <string name="title_harold_rotor_item_form_controls">Form Controls</string>
+    <string name="title_harold_rotor_item_radio_groups">Radio Groups</string>
+    <string name="title_harold_rotor_item_tables">Tables</string>
+    <string name="title_harold_rotor_item_lists">Lists</string>
+    <string name="title_harold_rotor_item_landmarks">Landmarks</string>
+    <string name="title_harold_rotor_item_articles">Articles</string>
+    <string name="title_harold_rotor_item_visited_links">Visited Links</string>
+    <string name="title_harold_rotor_item_non_visited_links">Non-Visited Links</string>
+    <string name="title_harold_rotor_item_buttons">Buttons</string>
+    <string name="title_harold_rotor_item_text_fields">Text Fields</string>
+    <string name="title_harold_rotor_item_search_fields">Search Fields</string>
+    <string name="title_harold_rotor_item_checkboxes">Checkboxes</string>
+    <string name="title_harold_rotor_item_images">Images</string>
+    <string name="title_harold_rotor_item_static_text">Static Text</string>
+    <string name="title_harold_rotor_item_zoom">Zoom</string>
+    <string name="title_harold_rotor_item_same_item">Same Item</string>
+    <string name="title_harold_rotor_item_vertical_navigation">Vertical Navigation</string>
+    <string name="title_harold_rotor_item_typing_mode">Typing Mode</string>
+    <string name="title_harold_rotor_item_slide_to_type">Slide to Type</string>
+    <string name="title_harold_rotor_item_audio_destination">Audio Destination</string>
+    <string name="title_harold_rotor_item_describe_images">Describe Images</string>
+    <string name="title_harold_rotor_item_direct_touch">Direct Touch</string>
+    <string name="title_harold_rotor_item_navigation_style">Navigation Style</string>
+    <string name="title_harold_rotor_item_text_navigation">Text Navigation</string>
+    <string name="title_harold_rotor_item_misspelled_words">Misspelled Words</string>
+    <string name="title_harold_rotor_item_live_recognition">Live Recognition</string>
+    <string name="title_harold_rotor_item_copied_speech">Copied Speech</string>
+    <string name="title_harold_rotor_item_image_recognition">Image Recognition</string>
+    <!-- The recognition rotor items (plan sections 4.2a and 4.2b). -->
+    <string name="title_harold_live_recognition_item_scenes">Scenes</string>
+    <string name="title_harold_live_recognition_item_point_and_speak">Point and Speak</string>
+    <string name="title_harold_live_recognition_item_text">Text</string>
+    <string name="title_harold_live_recognition_item_ask">Ask</string>
+    <string name="title_harold_live_recognition_item_activities">Activities</string>
+    <string name="title_harold_image_recognition_item_intelligent_image_description">Intelligent Image Description</string>
+    <string name="title_harold_image_recognition_item_ask_about_image">Ask About Image</string>
+    <string name="title_harold_image_recognition_item_explore_image">Explore Image</string>
+    <string name="title_harold_image_recognition_item_ask_about_screen">Ask About Screen</string>
+    <string name="title_harold_image_recognition_item_explore_screen">Explore Screen</string>
+    <string name="title_harold_image_recognition_item_intelligent_screen_description">Intelligent Screen Description</string>
+    <string name="title_harold_image_recognition_item_save_intelligent_image_description">Save Intelligent Image Description</string>
+
   <!-- Template for language options menu item-->
   <string name="template_language_options_menu_item"><xliff:g id="language">%1$s</xliff:g> (<xliff:g id="country">%2$s</xliff:g>)</string>
 
