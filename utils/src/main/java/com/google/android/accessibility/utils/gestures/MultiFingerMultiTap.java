@@ -82,6 +82,17 @@ class MultiFingerMultiTap extends GestureMatcher {
     clear();
   }
 
+  /**
+   * HAROLD (layer 4, Batch I): supplies the configured double-tap timeout (the settings
+   * page's Double-tap Timeout, via GestureConfigProvider). This matcher's constructor has
+   * no config-provider parameter — unlike MultiTap — so GestureMatcherFactory sets the
+   * value immediately after construction, before the matcher sees any event. Until then
+   * the field keeps the base's static constant assigned in the constructor.
+   */
+  void setDoubleTapTimeout(int doubleTapTimeoutMillis) {
+    doubleTapTimeout = doubleTapTimeoutMillis;
+  }
+
   @Override
   public void clear() {
     completedTapCount = 0;
