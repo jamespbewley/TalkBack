@@ -320,25 +320,33 @@ class GestureMatcherFactory {
       if (gestureMatchConfig.isHold) {
         // Two-finger single tap and hold is special gesture for TalkBack mis-triggering recovery
         // feature.
-        return gestureMatchConfig.finger == 2 && gestureMatchConfig.tap == 1
-            ? new TwoFingerSingleTapAndLongHold(
-                context, gestureMatchConfig.gestureId, listener, logger)
-            : new MultiFingerMultiTapAndHold(
+        MultiFingerMultiTap tapAndHoldMatcher =
+            gestureMatchConfig.finger == 2 && gestureMatchConfig.tap == 1
+                ? new TwoFingerSingleTapAndLongHold(
+                    context, gestureMatchConfig.gestureId, listener, logger)
+                : new MultiFingerMultiTapAndHold(
+                    context,
+                    gestureMatchConfig.finger,
+                    gestureMatchConfig.tap,
+                    gestureMatchConfig.gestureId,
+                    listener,
+                    logger);
+        // HAROLD (layer 4, Batch I): apply the configured double-tap timeout.
+        tapAndHoldMatcher.setDoubleTapTimeout(configResolver.getDoubleTapTimeoutMillis());
+        return tapAndHoldMatcher;
+      } else {
+        // multi-taps without hold
+        MultiFingerMultiTap tapMatcher =
+            new MultiFingerMultiTap(
                 context,
                 gestureMatchConfig.finger,
                 gestureMatchConfig.tap,
                 gestureMatchConfig.gestureId,
                 listener,
                 logger);
-      } else {
-        // multi-taps without hold
-        return new MultiFingerMultiTap(
-            context,
-            gestureMatchConfig.finger,
-            gestureMatchConfig.tap,
-            gestureMatchConfig.gestureId,
-            listener,
-            logger);
+        // HAROLD (layer 4, Batch I): apply the configured double-tap timeout.
+        tapMatcher.setDoubleTapTimeout(configResolver.getDoubleTapTimeoutMillis());
+        return tapMatcher;
       }
     }
     throw new IllegalArgumentException(
