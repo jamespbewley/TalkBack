@@ -433,7 +433,6 @@ public class TalkBackPreferenceFragment extends TalkbackBaseFragment {
     assignHaroldWhatsNewIntent();
     assignHaroldPracticeIntent();
     assignHaroldTutorialIntent();
-    assignHaroldSpeechIntent();
     initializeHaroldSpeechRatePreference();
     assignHaroldResetListener();
   }
@@ -483,22 +482,6 @@ public class TalkBackPreferenceFragment extends TalkbackBaseFragment {
     Preference tutorial = findPreferenceByResId(R.string.pref_harold_tutorial_key);
     if (tutorial != null) {
       tutorial.setIntent(TutorialInitiator.createTutorialIntent(getActivity()));
-    }
-  }
-
-  private void assignHaroldSpeechIntent() {
-    // Interim target until Batch J's Speech page lands: the system text-to-speech
-    // settings — the same intent the old TTS settings row used. The row hides when
-    // no activity can handle it (the assignTtsSettingsIntent precedent).
-    Preference speech = findPreferenceByResId(R.string.pref_harold_speech_key);
-    if (speech == null) {
-      return;
-    }
-    Intent ttsSettingsIntent = new Intent(TalkBackService.INTENT_TTS_SETTINGS);
-    if (PreferenceSettingsUtils.canHandleIntent(context, ttsSettingsIntent)) {
-      speech.setIntent(ttsSettingsIntent);
-    } else {
-      speech.setVisible(false);
     }
   }
 
