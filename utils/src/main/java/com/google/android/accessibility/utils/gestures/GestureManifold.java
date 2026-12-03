@@ -55,6 +55,15 @@ public class GestureManifold implements GestureMatcher.StateChangeListener {
   public static final int GESTURE_2_FINGER_QUADRUPLE_TAP = -11;
   public static final int GESTURE_3_FINGER_QUADRUPLE_TAP = -12;
 
+  // Harold custom gesture IDs (layer 4, Batch F): the two-finger rotate steps and the
+  // two-finger scrub have no platform AccessibilityService IDs either. Their matchers
+  // are built directly in the constructor below (the TwoFingerSecondFingerMultiTap
+  // precedent), not by GestureMatcherFactory, so they do not appear in
+  // service_detected_gesture_list.
+  public static final int GESTURE_2_FINGER_ROTATE_FORWARD = -13;
+  public static final int GESTURE_2_FINGER_ROTATE_BACKWARD = -14;
+  public static final int GESTURE_2_FINGER_SCRUB = -15;
+
   // Match the value of GESTURE_ID_2FINGER_1TAP_HOLD in TalkBack.
   public static final int GESTURE_2_FINGER_SINGLE_TAP_AND_HOLD = 63;
 
@@ -134,6 +143,29 @@ public class GestureManifold implements GestureMatcher.StateChangeListener {
         }
       }
     }
+    // HAROLD (layer 4, Batch F): the rotate and scrub matchers are built directly, not
+    // by the factory — the TwoFingerSecondFingerMultiTap precedent below. Their bucket
+    // classification is deliberate: they are added to multiFingerGestures, so they
+    // enable and disable with every other multi-finger gesture. (The instanceof sort
+    // above applies only to factory-built matchers and never sees these.) They are not
+    // gated on useMultipleGestureSet: that flag belongs to the gesture-set-switching
+    // feature, while the rotate is the rotor's primary door and the scrub is Back's
+    // default door (decision 6) — both must exist whenever multi-finger gestures do.
+    multiFingerGestures.add(
+        new TwoFingerRotate(
+            context,
+            TwoFingerRotate.DIRECTION_FORWARD,
+            GESTURE_2_FINGER_ROTATE_FORWARD,
+            this,
+            logger));
+    multiFingerGestures.add(
+        new TwoFingerRotate(
+            context,
+            TwoFingerRotate.DIRECTION_BACKWARD,
+            GESTURE_2_FINGER_ROTATE_BACKWARD,
+            this,
+            logger));
+    multiFingerGestures.add(new TwoFingerScrub(context, GESTURE_2_FINGER_SCRUB, this, logger));
     if (configResolver.useMultipleGestureSet()) {
       gestures.add(
           new TwoFingerSecondFingerMultiTap(
