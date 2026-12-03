@@ -101,12 +101,28 @@ public class RotorItemsFragment extends TalkbackBaseFragment {
       itemPreference.setPersistent(false);
       itemPreference.setKey("harold_rotor_item_" + item.key);
       itemPreference.setTitle(item.labelResId);
-      itemPreference.setSummary(
-          getString(R.string.template_harold_item_position, index + 1, orderedItems.size()));
+      itemPreference.setSummary(itemSummary(item, index, orderedItems.size()));
       itemPreference.setChecked(configuration.enabledItems.contains(item));
       itemPreference.setOrder(index);
       itemsCategory.addPreference(itemPreference);
     }
+  }
+
+  /**
+   * The row's summary: its position in the list, plus — for the two items whose plan §4.3
+   * entries require the rider sentence to be stated in the summary (Articles, Direct
+   * Touch) — the sentence. Batch D (FLAG 5) held both sentences back with this fragment;
+   * they land with it in Batch O, the Direct Touch sentence in the form James approved
+   * (spec section 6, candidate 1) now that the binding it describes is real.
+   */
+  private String itemSummary(RotorItem item, int index, int itemCount) {
+    String summary = getString(R.string.template_harold_item_position, index + 1, itemCount);
+    if (item == RotorItem.ARTICLES) {
+      summary += ". " + getString(R.string.summary_harold_rotor_item_articles_note);
+    } else if (item == RotorItem.DIRECT_TOUCH) {
+      summary += ". " + getString(R.string.summary_harold_rotor_item_direct_touch_note);
+    }
+    return summary;
   }
 
   /** Shows the row's menu: Turn on / Turn off, plus Move up / Move down where they apply. */
