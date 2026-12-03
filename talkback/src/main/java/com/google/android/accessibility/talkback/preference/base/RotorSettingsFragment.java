@@ -28,8 +28,10 @@ import com.google.android.accessibility.talkback.R;
  * carry their fragment targets, and the two switches persist through the preference
  * framework to the keys Batch E's rotor engine reads ({@code
  * pref_harold_change_rotor_with_item_key}, {@code pref_harold_use_edit_rotor_key}). The
- * photographed Edit Apps on Home Screen and Direct Touch Apps rows are omitted — they have
- * no Android equivalent (plan §4.2, NOT-COVERED, Q14).
+ * photographed Edit Apps on Home Screen row is omitted — it has no Android equivalent
+ * (plan §4.2, NOT-COVERED, Q14). The Direct Touch Apps row, omitted in Batch D, is
+ * restored by Batch O together with the Direct Touch exit-on-leave switch and timeout
+ * list (Direct Touch spec §5.1–5.2).
  */
 public class RotorSettingsFragment extends TalkbackBaseFragment {
 
