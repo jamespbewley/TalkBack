@@ -19,6 +19,7 @@ import static com.google.android.accessibility.talkback.compositor.Compositor.EV
 import static com.google.android.accessibility.utils.output.SpeechController.QUEUE_MODE_QUEUE;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.accessibility.AccessibilityEvent;
 import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.compositor.AccessibilityEventFeedbackUtils;
@@ -60,14 +61,22 @@ public class ScrollPositionFeedbackRule {
           CharSequence ttsOutput =
               getScrollPositionText(eventOptions.eventObject, context, globalVariables);
           LogUtils.v(TAG, " ttsOutputRule= scrollPositionText ");
-          return EventFeedback.builder()
-              .setTtsOutput(Optional.of(ttsOutput))
-              .setQueueMode(QUEUE_MODE_QUEUE)
-              .setForceFeedbackEvenIfAudioPlaybackActive(true)
-              .setForceFeedbackEvenIfMicrophoneActive(true)
-              .setForceFeedbackEvenIfSsbActive(false)
-              .setTtsPitch(1.2d)
-              .build();
+          EventFeedback.Builder feedbackBuilder =
+              EventFeedback.builder()
+                  .setTtsOutput(Optional.of(ttsOutput))
+                  .setQueueMode(QUEUE_MODE_QUEUE)
+                  .setForceFeedbackEvenIfAudioPlaybackActive(true)
+                  .setForceFeedbackEvenIfMicrophoneActive(true)
+                  .setForceFeedbackEvenIfSsbActive(false)
+                  .setTtsPitch(1.2d);
+          if (!TextUtils.isEmpty(ttsOutput)) {
+            // Harold (layer 4, Batch H): the scroll earcon rides the position
+            // announcement, so the sound plays first, then the spoken position.
+            // The sound is an original Harold tone (R.raw.harold_scroll),
+            // composed for Harold; Apple's scroll sound is not copied.
+            feedbackBuilder.setEarcon(R.raw.harold_scroll);
+          }
+          return feedbackBuilder.build();
         });
   }
 
@@ -94,12 +103,12 @@ public class ScrollPositionFeedbackRule {
             StringBuilderUtils.optionalInt("toIndex", toIndex, -1),
             StringBuilderUtils.optionalInt("itemCount", itemCount, -1)));
     if (fromIndex >= 0 && itemCount > 0) {
-      if (fromIndex == toIndex || toIndex < 0 || (toIndex + 1) > itemCount) {
-        return context.getString(R.string.template_scroll_from_count, fromIndex + 1, itemCount);
-      } else {
-        return context.getString(
-            R.string.template_scroll_from_to_count, fromIndex + 1, toIndex + 1, itemCount);
-      }
+      // Harold (layer 4, Batch H, decision 18): the position is always announced in
+      // VoiceOver's position-of-total form — the first visible row of the total,
+      // "Rows 11 of 60" — never as a visible range. fromIndex is that position, so
+      // the single-position template is used unconditionally and the base's range
+      // branch (template_scroll_from_to_count) no longer runs on this path.
+      return context.getString(R.string.template_scroll_from_count, fromIndex + 1, itemCount);
     }
     return "";
   }
