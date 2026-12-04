@@ -17,12 +17,15 @@ package com.google.android.accessibility.talkback.compositor.rule;
 
 import static com.google.android.accessibility.talkback.compositor.Compositor.EVENT_TYPE_VIEW_FOCUSED;
 
+import android.content.Context;
 import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.compositor.AccessibilityEventFeedbackUtils;
 import com.google.android.accessibility.talkback.compositor.Compositor.HandleEventOptions;
 import com.google.android.accessibility.talkback.compositor.EventFeedback;
 import com.google.android.accessibility.talkback.compositor.GlobalVariables;
 import com.google.android.accessibility.talkback.compositor.TalkBackFeedbackProvider;
+import com.google.android.accessibility.talkback.gesture.HaroldSoundSets;
+import com.google.android.accessibility.talkback.gesture.HaroldSoundSets.SoundEvent;
 import com.google.android.accessibility.utils.FormFactorUtils;
 import com.google.android.accessibility.utils.StringBuilderUtils;
 import com.google.android.libraries.accessibility.utils.log.LogUtils;
@@ -45,16 +48,23 @@ public final class EventTypeViewFocusedFeedbackRule {
    *
    * @param eventFeedbackRules the event feedback rules
    * @param globalVariables the global compositor variables
+   * @param context the context for resolving the active style's sound set (HAROLD VO-3)
    */
   public static void addFeedbackRule(
       Map<Integer, Function<HandleEventOptions, EventFeedback>> eventFeedbackRules,
-      GlobalVariables globalVariables) {
+      GlobalVariables globalVariables,
+      Context context) {
     eventFeedbackRules.put(
         EVENT_TYPE_VIEW_FOCUSED,
         (eventOptions) -> {
           CharSequence ttsOutput = getTtsOutput(eventOptions, globalVariables);
           boolean sourceNodeIsNull = (eventOptions.sourceNode == null);
-          int earcon = sourceNodeIsNull ? R.raw.focus_actionable : -1;
+          // HAROLD (Decisions 20/24, VO-3): the focus tick is the active style's
+          // FOCUS sound.
+          int earcon =
+              sourceNodeIsNull
+                  ? HaroldSoundSets.soundFor(context, SoundEvent.FOCUS, R.raw.focus_actionable)
+                  : -1;
           int haptic = sourceNodeIsNull ? R.array.view_focused_or_selected_pattern : -1;
 
           LogUtils.v(
