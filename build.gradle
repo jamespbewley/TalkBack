@@ -40,7 +40,7 @@ android {
     buildToolsVersion '37.0.0'
     defaultConfig {
         applicationId talkbackApplicationId
-        versionName "17"
+        versionName "1.7"
         versionCode 8
         minSdk 26
         targetSdk 37
