@@ -1410,6 +1410,12 @@ public class TalkBackService extends AccessibilityServiceCompat
     return ringerModeAndScreenMonitor;
   }
 
+  // HAROLD (D-38): lets RingerModeAndScreenMonitor hand off to the keyguard monitor
+  // immediately after its screen-off queue clear (see KeyguardLockMonitor).
+  public KeyguardLockMonitor getKeyguardLockMonitor() {
+    return keyguardLockMonitor;
+  }
+
   @VisibleForTesting
   public GlobalVariables getGlobalVariables() {
     return globalVariables;
