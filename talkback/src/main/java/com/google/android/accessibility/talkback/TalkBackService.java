@@ -3935,8 +3935,8 @@ public class TalkBackService extends AccessibilityServiceCompat
    */
   private void applyTwoFingerPassthroughForRecordedPreset() {
     boolean enabled = twoFingerPassthroughEnabledForRecordedPreset();
-    for (TouchInteractionMonitor monitor : displayIdToTouchInteractionMonitors.values()) {
-      monitor.setTwoFingerPassthroughEnabled(enabled);
+    for (int i = 0; i < displayIdToTouchInteractionMonitors.size(); i++) {
+      displayIdToTouchInteractionMonitors.valueAt(i).setTwoFingerPassthroughEnabled(enabled);
     }
   }
 
