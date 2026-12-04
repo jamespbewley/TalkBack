@@ -165,6 +165,14 @@
     <string name="template_harold_battery_level">Battery level <xliff:g id="battery_level" example="20">%1$s</xliff:g>%%.</string>
     <string name="template_harold_battery_power">Battery power <xliff:g id="battery_level" example="20">%1$s</xliff:g>%%.</string>
     <!--
+      Source: Harold launcher page announcement template (D-36), composed from the pager
+      scroll event's own indices when the event comes from the HOME package — the form
+      James designed with Katie: place first, then the page position, where "window" is
+      a launcher page and the total is dynamic as pages are created.
+      Description: This is spoken to the user. [CHAR LIMIT=NONE]
+    -->
+    <string name="harold_template_launcher_window">Launcher, window <xliff:g id="page_index" example="1">%1$d</xliff:g> of <xliff:g id="total_count" example="2">%2$d</xliff:g></string>
+    <!--
       Source: Harold low-battery severity lines, spoken after the battery sentence at the
       thresholds James fixed (20, 10, 5 percent).
       Description: These are spoken to the user. [CHAR LIMIT=NONE]
