@@ -1787,7 +1787,14 @@ public class TalkBackService extends AccessibilityServiceCompat
     // the dictionary exactly once, after composition, so focus feedback, hints, and
     // Harold's own announcements are all pronounced the user's way.
     pronunciationDictionary = new PronunciationDictionary(this);
-    speechController.setSpeechTextTransformer(pronunciationDictionary);
+    // HAROLD (D-34): the dictionary is chained with the shade-title stage in one composite
+    // transformer — dictionary first (word-level, anywhere in the text), then the
+    // shade-title substitution, which fires only when the whole utterance is a stock shade
+    // title and so also catches shade titles spoken as node labels or announcements,
+    // routes the window-title remap cannot see.
+    speechController.setSpeechTextTransformer(
+        new CompositeSpeechTextTransformer(
+            pronunciationDictionary, new ShadeTitleSpeechTransformer()));
 
     if (FeatureFlagReader.enableAggressiveChunking(this)) {
       FeedbackProcessingUtils.enableAggressiveChunking();
