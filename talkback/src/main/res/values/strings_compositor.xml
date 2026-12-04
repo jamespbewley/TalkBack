@@ -331,6 +331,13 @@
   <string name="template_hint_clickable"><xliff:g id="action" example="Tap">%1$s</xliff:g> to open</string>
   <!-- Hint spoken when the user pauses over an item that can be clicked while they are navigating with keyboard. -->
   <string name="template_hint_clickable_keyboard">Press <xliff:g id="keyCombo" example="Alt+Enter">%1$s</xliff:g> to open</string>
+  <!-- HAROLD (D-42): non-launcher form of the standard clickable hint. The hint is
+       surface-scoped: an app item in the launcher says "to open"
+       (template_hint_clickable); everywhere else it says "to activate", which
+       restores the base's original verb for that surface. -->
+  <string name="template_hint_clickable_activate"><xliff:g id="action" example="Tap">%1$s</xliff:g> to activate</string>
+  <!-- HAROLD (D-42): keyboard variant of template_hint_clickable_activate. -->
+  <string name="template_hint_clickable_keyboard_activate">Press <xliff:g id="keyCombo" example="Alt+Enter">%1$s</xliff:g> to activate</string>
   <!-- Hint spoken when the user pauses over an item that can be long-clicked. Long-click can activate icon dragging, contextual menus, etc. Populated with an action like "Tap" or "Double-tap". -->
   <string name="template_hint_long_clickable"><xliff:g id="action" example="Tap">%1$s</xliff:g> and hold to long press</string>
   <!-- Hint spoken when the user pauses over an item that can be long-clicked while they are navigating with keyboard. -->
