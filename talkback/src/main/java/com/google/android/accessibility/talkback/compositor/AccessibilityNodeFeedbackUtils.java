@@ -229,6 +229,12 @@ public class AccessibilityNodeFeedbackUtils {
    */
   public static CharSequence defaultRoleDescription(
       AccessibilityNodeInfoCompat node, Context context, GlobalVariables globalVariables) {
+    // HAROLD (D-35): on a notification row in the SystemUI shade the role slot contributes
+    // nothing — James's rule is that a notification reading is the app name and the
+    // content, and the row's role marker is neither.
+    if (NotificationRowGate.isNotificationRow(node)) {
+      return "";
+    }
     if (!globalVariables.getSpeakRoles() && Role.getRole(node) != Role.ROLE_EDIT_TEXT) {
       return "";
     }
@@ -246,6 +252,12 @@ public class AccessibilityNodeFeedbackUtils {
    */
   public static CharSequence getNodeRoleDescription(
       AccessibilityNodeInfoCompat node, Context context, GlobalVariables globalVariables) {
+    // HAROLD (D-35): a notification row's node-supplied role description is never spoken.
+    // The skip is structural — the slot is emptied for the gated node, never matched
+    // against the word — so any locale's marker dies with it (see defaultRoleDescription).
+    if (NotificationRowGate.isNotificationRow(node)) {
+      return "";
+    }
     return SpannableUtils.wrapWithNonCopyableTextSpan(
         prepareSpans(
             node.getRoleDescription(),
