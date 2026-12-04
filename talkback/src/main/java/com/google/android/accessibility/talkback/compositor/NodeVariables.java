@@ -283,9 +283,16 @@ class NodeVariables implements ParseTree.VariableDelegate {
           AccessibilityNodeFeedbackUtils.getAccessibilityNodeErrorText(mNode, mContext);
       case NODE_UNIQUE_TOOLTIP_TEXT ->
           AccessibilityNodeFeedbackUtils.getUniqueTooltipText(mNode, mContext, globalVariables);
-      case NODE_CONTENT_DESCRIPTION ->
-          AccessibilityNodeFeedbackUtils.getNodeContentDescription(
-              mNode, mContext, globalVariables);
+      case NODE_CONTENT_DESCRIPTION -> {
+        // HAROLD (D-30): the status-bar battery item speaks Harold's own battery sentence
+        // instead of SystemUI's format. tryLabel returns null on any miss (not the
+        // battery item, or no level known), failing open to the node's own text.
+        CharSequence haroldBatteryLabel = HaroldBatteryNodeLabel.tryLabel(mNode, mContext);
+        yield (haroldBatteryLabel != null)
+            ? haroldBatteryLabel
+            : AccessibilityNodeFeedbackUtils.getNodeContentDescription(
+                mNode, mContext, globalVariables);
+      }
       case NODE_ROLE_DESCRIPTION ->
           AccessibilityNodeFeedbackUtils.getNodeRoleDescription(mNode, mContext, globalVariables);
       case NODE_ROLE_NAME -> AccessibilityNodeFeedbackUtils.getNodeRoleName(mNode, mContext);
