@@ -25,10 +25,8 @@ import static com.google.android.accessibility.utils.Role.ROLE_NONE;
 import android.accessibilityservice.AccessibilityService;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
-import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.graphics.Rect;
 import android.os.Build;
 import android.os.Build.VERSION_CODES;
@@ -52,6 +50,7 @@ import com.google.android.accessibility.utils.AccessibilityWindowInfoUtils;
 import com.google.android.accessibility.utils.BuildVersionUtils;
 import com.google.android.accessibility.utils.FeatureSupport;
 import com.google.android.accessibility.utils.Filter;
+import com.google.android.accessibility.utils.HomePackageUtils;
 import com.google.android.accessibility.utils.LogDepth;
 import com.google.android.accessibility.utils.Performance;
 import com.google.android.accessibility.utils.Performance.EventId;
@@ -1363,11 +1362,10 @@ public class WindowEventInterpreter implements WindowsDelegate, DisplayStateChan
   // whatever OEM title ("One UI Home", "Pixel Launcher") or application label it carries.
   private static final String HAROLD_TITLE_LAUNCHER = "Launcher";
 
-  // HAROLD (D-20): the device's HOME (launcher) package, resolved lazily and cached; the
-  // interpreter lives for the service's lifetime, and a mid-session launcher change is
-  // picked up on the next service start.
-  private @Nullable String homePackageName;
-  private boolean homePackageNameResolved;
+  // HAROLD (D-20): the device's HOME (launcher) package is resolved and cached by the
+  // shared HomePackageUtils helper (D-36) — this class and the pager composition seam
+  // must agree on which package is the launcher, so neither keeps its own copy of the
+  // resolution.
 
   /**
    * Rewrites the stock SystemUI shade pane titles to Harold's terminology. Exact matches
@@ -1414,37 +1412,17 @@ public class WindowEventInterpreter implements WindowsDelegate, DisplayStateChan
   }
 
   /**
-   * HAROLD (D-20, title half): returns the device's HOME (launcher) package, resolving it
-   * on first use and caching the result. Null when no HOME activity resolves — the
+   * HAROLD (D-20, title half): returns the device's HOME (launcher) package, via the
+   * shared {@link HomePackageUtils} resolver. Null when no HOME activity resolves — the
    * launcher rule then fails open and titles pass through unchanged.
    */
   private @Nullable String getHomePackageName() {
-    if (!homePackageNameResolved) {
-      homePackageNameResolved = true;
-      try {
-        Intent homeIntent =
-            new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-        ResolveInfo resolveInfo =
-            service
-                .getPackageManager()
-                .resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY);
-        if (resolveInfo != null && resolveInfo.activityInfo != null) {
-          homePackageName = resolveInfo.activityInfo.packageName;
-        }
-      } catch (RuntimeException e) {
-        // Fail open: no launcher renaming this session.
-      }
-    }
-    return homePackageName;
+    return HomePackageUtils.getHomePackageName(service.getPackageManager());
   }
 
   /** HAROLD (D-20, title half): whether the given package is the device's launcher. */
   private boolean isLauncherPackage(@Nullable CharSequence packageName) {
-    if (packageName == null) {
-      return false;
-    }
-    String homePackage = getHomePackageName();
-    return homePackage != null && homePackage.contentEquals(packageName);
+    return HomePackageUtils.isHomePackage(service.getPackageManager(), packageName);
   }
 
   /** Returns window title for feedback. */
