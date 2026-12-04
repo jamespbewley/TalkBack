@@ -43,6 +43,8 @@ import com.google.android.accessibility.talkback.compositor.CompositorUtils;
 import com.google.android.accessibility.talkback.compositor.EventFeedback;
 import com.google.android.accessibility.talkback.compositor.EventInterpretation;
 import com.google.android.accessibility.talkback.compositor.GlobalVariables;
+import com.google.android.accessibility.talkback.gesture.HaroldSoundSets;
+import com.google.android.accessibility.talkback.gesture.HaroldSoundSets.SoundEvent;
 import com.google.android.accessibility.talkback.compositor.roledescription.TreeNodesDescription;
 import com.google.android.accessibility.talkback.eventprocessor.ProcessorPhoneticLetters;
 import com.google.android.accessibility.talkback.imagecaption.ImageContents;
@@ -160,7 +162,7 @@ public final class EventTypeViewAccessibilityFocusedFeedbackRule {
         .setForceFeedbackEvenIfSsbActive(
             forceFeedbackEvenIfSsbActive(accessibilityFocusEventInterpretation, isInitialFocus))
         .setPreventDeviceSleep(true)
-        .setEarcon(earcon(srcNode, globalVariables))
+        .setEarcon(earcon(context, srcNode, globalVariables))
         .setHaptic(haptic(srcNode))
         .setInlineFormatting(
             supportInlineFormatting(srcNode, accessibilityFocusEventInterpretation))
@@ -393,7 +395,8 @@ public final class EventTypeViewAccessibilityFocusedFeedbackRule {
         && accessibilityFocusEventInterpretation.getForceFeedbackEvenIfSsbActive();
   }
 
-  private static int earcon(AccessibilityNodeInfoCompat node, GlobalVariables globalVariables) {
+  private static int earcon(
+      Context context, AccessibilityNodeInfoCompat node, GlobalVariables globalVariables) {
     if (AccessibilityNodeInfoUtils.getWindowType(node)
             == AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER
         && globalVariables.getLastWindowId() != node.getWindowId()) {
@@ -404,9 +407,13 @@ public final class EventTypeViewAccessibilityFocusedFeedbackRule {
         != globalVariables.currentFocusInScrollableNode()) {
       return globalVariables.currentFocusInScrollableNode() ? R.raw.chime_up : R.raw.chime_down;
     } else {
+      // HAROLD (Decisions 20/24, VO-3): the focus tick is the active style's FOCUS
+      // sound. Only this branch is interposed — the split-screen-divider complete
+      // above and the scrollable-transition chimes are not focus events and keep
+      // their base sounds in every style (the audit's named v1 boundary).
       return AccessibilityNodeInfoUtils.isActionableForAccessibility(node)
-          ? R.raw.focus_actionable
-          : R.raw.focus;
+          ? HaroldSoundSets.soundFor(context, SoundEvent.FOCUS, R.raw.focus_actionable)
+          : HaroldSoundSets.soundFor(context, SoundEvent.FOCUS, R.raw.focus);
     }
   }
 
