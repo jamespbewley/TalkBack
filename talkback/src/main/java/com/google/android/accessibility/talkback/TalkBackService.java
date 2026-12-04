@@ -1604,6 +1604,11 @@ public class TalkBackService extends AccessibilityServiceCompat
     helper = new TalkBackUpdateHelper(this);
     helper.checkUpdate();
 
+    // HAROLD (D-41): after any update migration, verify the live typing method against the
+    // stored preference instead of assuming the preference-change listener already re-read
+    // it. Runs on every start; a no-op when the two already agree.
+    assertTypingMethodMatchesStoredPreference();
+
     // HAROLD (James, Q8): speech off does not persist. Shutdown mutes the speaker; a fresh
     // start always comes back speaking, like VoiceOver.
     if (speechController != null) {
@@ -1798,15 +1803,22 @@ public class TalkBackService extends AccessibilityServiceCompat
     // shade-title substitution, which fires only when the whole utterance is a stock shade
     // title and so also catches shade titles spoken as node labels or announcements,
     // routes the window-title remap cannot see.
-    // HAROLD (D-36): a third stage, the launcher-page substitution, runs last — it fires
-    // only when the whole utterance is the launcher's stock page announcement ("Home
-    // screen 1 of 2"), the verbatim announcement route the package-gated pager
-    // composition cannot reach, and it cannot match either earlier stage's output.
+    // HAROLD (D-36): a third stage, the launcher-page substitution — it fires only when
+    // the whole utterance is the launcher's stock page announcement ("Home screen 1 of
+    // 2"), the verbatim announcement route the package-gated pager composition cannot
+    // reach, and it cannot match either earlier stage's output.
+    // HAROLD (D-30, round 2): a fourth stage, the battery substitution, runs last — it
+    // fires only when the whole utterance is SystemUI's stock status-bar battery shape
+    // ("Battery 87%", optionally with ", charging") and speaks Harold's battery
+    // sentence instead, with the percentage taken from the utterance itself. This
+    // replaces the round-1 substitution inside NodeVariables, which sat in the
+    // compositor's disabled ParseTree engine and could never execute.
     speechController.setSpeechTextTransformer(
         new CompositeSpeechTextTransformer(
             pronunciationDictionary,
             new ShadeTitleSpeechTransformer(),
-            new LauncherPageSpeechTransformer()));
+            new LauncherPageSpeechTransformer(),
+            new BatterySpeechTransformer(this)));
 
     if (FeatureFlagReader.enableAggressiveChunking(this)) {
       FeedbackProcessingUtils.enableAggressiveChunking();
@@ -2957,6 +2969,38 @@ public class TalkBackService extends AccessibilityServiceCompat
     }
   }
 
+  /**
+   * Harold (D-41) post-update live assertion for the typing method. {@link
+   * TalkBackUpdateHelper#checkUpdate()} may have just migrated the stored typing confirmation
+   * (most recently the 1.8 v2 migration, which also rewrites a stored Direct Touch Typing
+   * value); the already-registered preference-change listener is expected to re-read the
+   * migrated value into the live typing method during the migration's editor commit, but the
+   * update does not merely assume that chain worked — it verifies it. The stored value is
+   * re-read with the exact expression {@link #reloadPreferences()} uses, and on any mismatch
+   * with the live method the stored value wins, forced directly, with the derived
+   * interpret-as-entry-key state re-synced the same way a reload would leave it. Called from
+   * {@link #onServiceConnected()} immediately after {@code checkUpdate()} returns, i.e.
+   * after the update ladder's final editor commit and before the service start completes, so
+   * the keyboard never runs on an unverified method after an update. On starts where the
+   * store and the live method already agree — every non-update start — this is a no-op.
+   */
+  private void assertTypingMethodMatchesStoredPreference() {
+    if (accessibilityFocusInterpreter == null) {
+      return;
+    }
+    final int storedTypingMethod =
+        SharedPreferencesUtils.getIntFromStringPref(
+            prefs,
+            getResources(),
+            R.string.pref_typing_confirmation_key,
+            R.string.pref_typing_confirmation_default);
+    if (accessibilityFocusInterpreter.getTypingMethod() != storedTypingMethod) {
+      accessibilityFocusInterpreter.setTypingMethod(storedTypingMethod);
+      globalVariables.setInterpretAsEntryKey(
+          accessibilityFocusInterpreter.getTypingMethod() == FORCE_LIFT_TO_TYPE_ON_IME);
+    }
+  }
+
   /** Reloads service preferences. */
   protected void reloadPreferences() {
     reloadPreferences(null);
@@ -3608,6 +3652,15 @@ public class TalkBackService extends AccessibilityServiceCompat
   private final OnSharedPreferenceChangeListener sharedPreferenceChangeListener =
       (prefs, key) -> {
         LogUtils.d(TAG, "A shared preference changed: %s", key);
+        // HAROLD (Decision 24, VO-2): the recorded gesture preset governs two-finger
+        // passthrough. GesturePresetManager.applyPreset() writes the recorded key in
+        // the same editor transaction as the preset's gesture table, so observing the
+        // key here applies the machinery half of a preset switch in the same commit
+        // that applies its gesture table — deterministically, on every switch, without
+        // a service restart. Falls through to the normal reload below.
+        if (getString(R.string.pref_harold_gesture_preset_key).equals(key)) {
+          applyTwoFingerPassthroughForRecordedPreset();
+        }
         // Skip reloadPreferences to avoid the additional of Talkback re-configuration for some
         // settings changes.
         if (getString(R.string.pref_previous_global_window_animation_scale_key).equals(key)
@@ -3836,7 +3889,15 @@ public class TalkBackService extends AccessibilityServiceCompat
               this::provisionTouchExplore,
               this::onGestureDebug);
       touchInteractionMonitor.setMultiFingerGesturesEnabled(true);
-      touchInteractionMonitor.setTwoFingerPassthroughEnabled(true);
+      // HAROLD (Decision 24, VO-2): two-finger passthrough is governed by the recorded
+      // gesture preset, not hard-wired on. Under VoiceOver Familiar passthrough is OFF,
+      // so the two-finger swipe matchers stay in the gesture manifold and the preset's
+      // own two-finger rows (read from top, read from current position, previous/next
+      // container) rule. Under TalkBack Familiar, Hybrid and Custom it stays ON, exactly
+      // the base behavior. Re-applied live on every recorded-preset change; see
+      // applyTwoFingerPassthroughForRecordedPreset().
+      touchInteractionMonitor.setTwoFingerPassthroughEnabled(
+          twoFingerPassthroughEnabledForRecordedPreset());
       touchInteractionMonitor.setServiceHandlesDoubleTap(true);
       touchInteractionController.registerCallback(gestureExecutor, touchInteractionMonitor);
       displayIdToTouchInteractionMonitors.put(display.getDisplayId(), touchInteractionMonitor);
@@ -3846,6 +3907,39 @@ public class TalkBackService extends AccessibilityServiceCompat
   }
 
   @SuppressLint("NewApi")
+  /**
+   * HAROLD (Decision 24, VO-2): whether two-finger passthrough is enabled for the gesture
+   * preset of record. The recorded preset key ({@code pref_harold_gesture_preset_key}) is
+   * the only source — never a derived or detected preset — so the machinery follows the
+   * preset the user actually holds, across restarts and updates. Passthrough is OFF only
+   * under VoiceOver Familiar; every other recorded value (TalkBack Familiar, Hybrid,
+   * Custom) keeps the base behavior, passthrough ON.
+   */
+  private boolean twoFingerPassthroughEnabledForRecordedPreset() {
+    String preset =
+        SharedPreferencesUtils.getStringPref(
+            SharedPreferencesUtils.getSharedPreferences(this),
+            getResources(),
+            R.string.pref_harold_gesture_preset_key,
+            R.string.pref_harold_gesture_preset_default);
+    return !getString(R.string.pref_harold_gesture_preset_value_voiceover).equals(preset);
+  }
+
+  /**
+   * HAROLD (Decision 24, VO-2): pushes the recorded preset's two-finger passthrough state
+   * to every live touch interaction monitor. Called when the recorded preset key changes,
+   * so a preset switch takes full effect without a service restart: switching to
+   * VoiceOver Familiar immediately revives the two-finger swipe matchers, and switching
+   * away immediately restores passthrough. The manifold setter is change-guarded, so
+   * re-applying the state already in force is a no-op.
+   */
+  private void applyTwoFingerPassthroughForRecordedPreset() {
+    boolean enabled = twoFingerPassthroughEnabledForRecordedPreset();
+    for (TouchInteractionMonitor monitor : displayIdToTouchInteractionMonitors.values()) {
+      monitor.setTwoFingerPassthroughEnabled(enabled);
+    }
+  }
+
   private void unregisterGestureDetection() {
     List<Display> displays = WindowUtils.getAllDisplays(getApplicationContext());
     for (Display display : displays) {
