@@ -279,6 +279,21 @@ public class RingerModeAndScreenMonitor extends SameThreadBroadcastReceiver
     // Stop queued speech and events. AccessibilityEventProcessor will block new events.
     service.clearQueues();
 
+    // HAROLD (D-38): deterministic hand-off to the keyguard monitor, immediately after
+    // the clear above: its first engagement check is now post-clear by construction
+    // (this replaces the racy 600 ms settle delay KeyguardLockMonitor used to guess
+    // around this clear). Additive and fail-open only — the callback is fully wrapped
+    // inside KeyguardLockMonitor, and the call itself is wrapped here, so nothing on
+    // this path can disturb the base screen-off behavior that follows.
+    try {
+      KeyguardLockMonitor keyguardLockMonitor = service.getKeyguardLockMonitor();
+      if (keyguardLockMonitor != null) {
+        keyguardLockMonitor.onScreenOffQueuesCleared();
+      }
+    } catch (Exception e) {
+      LogUtils.w(TAG, "Unable to hand off to the keyguard lock monitor: %s", e);
+    }
+
     // Speak whatever remains in ttsText (ringer state only), with the beep in normal mode.
     // REFERTO: Do not have any screen off message and any chime for Android Wear.
     if (!isWatch) {
