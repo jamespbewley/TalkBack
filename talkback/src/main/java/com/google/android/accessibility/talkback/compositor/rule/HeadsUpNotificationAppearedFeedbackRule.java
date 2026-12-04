@@ -24,7 +24,6 @@ import com.google.android.accessibility.talkback.compositor.Compositor.HandleEve
 import com.google.android.accessibility.talkback.compositor.EventFeedback;
 import com.google.android.accessibility.talkback.compositor.GlobalVariables;
 import com.google.android.accessibility.utils.AccessibilityEventUtils;
-import com.google.android.accessibility.utils.FeatureSupport;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -53,11 +52,12 @@ public final class HeadsUpNotificationAppearedFeedbackRule {
     eventFeedbackRules.put(
         EVENT_HEADS_UP_NOTIFICATION_APPEARED,
         eventOptions -> {
-          final CharSequence gesture = globalVariables.getGestureForNextWindowShortcut();
-          CharSequence ttsOutput =
-              (FeatureSupport.isMultiFingerGestureSupported() && gesture != null)
-                  ? context.getString(R.string.heads_up_window_available_with_gesture, gesture)
-                  : context.getString(R.string.heads_up_window_available);
+          // HAROLD (D-39): the announcement is always the plain availability line.
+          // The gesture-instruction tail ("To access, swipe down with four fingers")
+          // is removed by James's ruling, so the next-window gesture lookup is no
+          // longer consulted here. The four-finger window binding itself, and the
+          // lookup machinery other sites use, are untouched.
+          CharSequence ttsOutput = context.getString(R.string.heads_up_window_available);
 
           final CharSequence notificationCategory =
               EventTypeNotificationStateChangedFeedbackRule.getNotificationCategoryStateText(
