@@ -70,6 +70,14 @@ public class TalkBackUpdateHelper {
   public static final String PREF_APP_VERSION = "app_version";
   public static final String PREF_APP_PREV_VERSION_NAME = "app_prev_version_name";
 
+  /**
+   * Harold one-shot flag for the 1.7 typing migration (D-25): stamped true in the same editor
+   * commit as the migration's rewrite, whether or not a rewrite was needed, so the migration
+   * can never run again even if version bookkeeping is ever reset.
+   */
+  private static final String PREF_HAROLD_TYPING_STANDARD_MIGRATION_DONE =
+      "pref_harold_typing_standard_migration_done";
+
   /** The undefined previous version indicating that a user haven't upgraded TalkBack yet. */
   public static final int VERSION_CODE_UNKNOWN = -1;
 
@@ -317,6 +325,13 @@ public class TalkBackUpdateHelper {
       }
     }
 
+    // Harold 1.7 corrects the typing confirmation default to Standard Typing (D-25), but
+    // stored values win on existing installs: an install upgraded from 1.6 or earlier may
+    // still hold the old stored Touch Typing value. Reset that one stored value, exactly once.
+    if ((previousVersion != VERSION_CODE_UNKNOWN) && (previousVersion < 8)) {
+      migrateTypingConfirmationToStandard(editor);
+    }
+
     notifyTalkBackUpdatedIfNeeded(previousVersion);
 
     // Update key combo model.
@@ -437,6 +452,28 @@ public class TalkBackUpdateHelper {
     String value = sharedPreferences.getString(key, valueDefault);
     String keyForVerbosity = VerbosityPreferences.toVerbosityPrefKey(presetName, key);
     editor.putString(keyForVerbosity, value);
+  }
+
+  /**
+   * Harold 1.7 one-time typing migration (D-25): rewrites the stored typing confirmation only
+   * when it holds the exact old Touch Typing value "1" ({@code typing_type_lift_to_type}),
+   * replacing it with Standard Typing "0" ({@code typing_type_double_tap}). A stored "2"
+   * (Direct Touch Typing) can only have been chosen deliberately and is left untouched, as is
+   * an absent key, which the corrected default already governs. The one-shot flag is stamped
+   * into the same editor commit whether or not a rewrite was needed, so the question is never
+   * revisited. Note, this method does not commit the Editor.
+   */
+  private void migrateTypingConfirmationToStandard(Editor editor) {
+    if (sharedPreferences.getBoolean(PREF_HAROLD_TYPING_STANDARD_MIGRATION_DONE, false)) {
+      return;
+    }
+    final String typingKey = service.getString(R.string.pref_typing_confirmation_key);
+    if (service
+        .getString(R.string.typing_type_lift_to_type)
+        .equals(sharedPreferences.getString(typingKey, /* defValue= */ null))) {
+      editor.putString(typingKey, service.getString(R.string.typing_type_double_tap));
+    }
+    editor.putBoolean(PREF_HAROLD_TYPING_STANDARD_MIGRATION_DONE, true);
   }
 
   private void notifyUserThatSideTapShortcutsRemoved() {
