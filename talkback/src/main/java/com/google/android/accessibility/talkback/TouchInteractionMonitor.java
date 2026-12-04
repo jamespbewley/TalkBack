@@ -508,8 +508,9 @@ public class TouchInteractionMonitor
         default -> {}
       }
     } else if (state == STATE_TOUCH_INTERACTING
-        && event.getPointerCount() == 2
-        && isKeyguardLocked()) {
+        && isKeyguardLocked()
+        && (event.getPointerCount() == 2
+            || (event.getPointerCount() == 3 && isVoiceOverPresetRecorded()))) {
       // HAROLD (D-32, safety belt): while the keyguard is locked, a two-finger stream
       // must reach the delegation path even if a matcher has already latched
       // gestureStarted — on the lock screen, delegation of the two-finger swipe to
@@ -517,6 +518,17 @@ public class TouchInteractionMonitor
       // SystemUI there. The root fix (matchers not claiming streams before their
       // patterns are discriminated) makes this belt unreachable in the normal case;
       // it guarantees the lock screen even if a matcher still claims early.
+      // HAROLD (Decision 24, VO-UNLOCK): under VoiceOver Familiar the lock screen's
+      // unlock gesture is the THREE-finger swipe up — the two-finger swipe belongs to
+      // the preset's reading rows there, and with passthrough off the three-finger
+      // matchers latch readily — so the belt also admits three-pointer streams while
+      // the recorded preset is VoiceOver Familiar. The handler delegates only the
+      // upward swipe (see the ACTION_MOVE three-pointer case), so three-finger
+      // scrolling of lock-screen notifications in the other directions is untouched.
+      // The preset is read live from the recorded key on every evaluation; no cached
+      // copy exists that a restart or a preset switch could leave stale. Under
+      // TalkBack Familiar, Hybrid and Custom the added disjunct is always false and
+      // this branch is the shipped D-32 branch, unchanged.
       handleMotionEventStateTouchInteracting(event);
     }
   }
@@ -525,6 +537,53 @@ public class TouchInteractionMonitor
   private boolean isKeyguardLocked() {
     KeyguardManager keyguardManager = context.getSystemService(KeyguardManager.class);
     return keyguardManager != null && keyguardManager.isKeyguardLocked();
+  }
+
+  /**
+   * HAROLD (Decision 24): whether the gesture preset of record is VoiceOver Familiar.
+   * Read live from the recorded preset key on every call — the same key {@code
+   * GesturePresetManager.applyPreset} writes and the batch-6 D-40 fix makes
+   * authoritative — so keyguard gesture routing follows the preset the user actually
+   * holds, across restarts and preset switches, with no cached copy to go stale. The
+   * read mirrors BatteryMonitor's recorded-preset read.
+   */
+  private boolean isVoiceOverPresetRecorded() {
+    String preset =
+        SharedPreferencesUtils.getStringPref(
+            sharedPreferences,
+            context.getResources(),
+            R.string.pref_harold_gesture_preset_key,
+            R.string.pref_harold_gesture_preset_default);
+    return context
+        .getString(R.string.pref_harold_gesture_preset_value_voiceover)
+        .equals(preset);
+  }
+
+  /**
+   * HAROLD (Decision 24, VO-UNLOCK): whether a multi-pointer stream is an upward swipe
+   * in progress — every received pointer has travelled up from its down position by
+   * more than the passthrough slop, using the same per-pointer travel computation the
+   * two-pointer case of the touch-interacting handler uses. Discriminates the VoiceOver
+   * Familiar unlock swipe from three-finger scrolls in other directions before the
+   * stream is delegated.
+   */
+  private boolean isUpwardSwipeInProgress(MotionEvent event) {
+    int pointerCount = event.getPointerCount();
+    if (pointerCount == 0) {
+      return false;
+    }
+    for (int index = 0; index < pointerCount; ++index) {
+      int id = event.getPointerId(index);
+      if (!receivedPointerTracker.isReceivedPointerDown(id)) {
+        return false;
+      }
+      final float upTravel =
+          receivedPointerTracker.getReceivedPointerDownY(id) - event.getY(index);
+      if (upTravel < passthroughTotalSlop) {
+        return false;
+      }
+    }
+    return true;
   }
 
   public void handleMotionEventStateTouchInteracting(MotionEvent event) {
@@ -579,7 +638,20 @@ public class TouchInteractionMonitor
             }
             break;
           case 3:
-            if (allPointersDownOnBottomEdge(event)) {
+            if (allPointersDownOnBottomEdge(event)
+                || (isKeyguardLocked()
+                    && isVoiceOverPresetRecorded()
+                    && isUpwardSwipeInProgress(event))) {
+              // HAROLD (Decision 24, VO-UNLOCK): the second disjunct is the VoiceOver
+              // Familiar lock-screen unlock. Delegating hands the stream to SystemUI,
+              // whose keyguard performs the unlock; once delegation is requested, the
+              // stream's later events are queued away from the gesture manifold, so the
+              // three-finger scroll matcher can never complete and fire underneath.
+              // Only an upward swipe qualifies — every pointer must have travelled up
+              // past the passthrough slop — so three-finger scrolls in the other
+              // directions on the lock screen still reach their matchers. Off the
+              // keyguard, or under any other recorded preset, only the base
+              // bottom-edge rule applies, exactly as shipped.
               requestDelegating("handleMotionEventStateTouchInteracting-3-points");
             }
             break;
