@@ -27,6 +27,8 @@ import com.google.android.accessibility.talkback.compositor.Compositor.HandleEve
 import com.google.android.accessibility.talkback.compositor.EventFeedback;
 import com.google.android.accessibility.talkback.compositor.GlobalVariables;
 import com.google.android.accessibility.talkback.compositor.TalkBackFeedbackProvider;
+import com.google.android.accessibility.talkback.gesture.HaroldSoundSets;
+import com.google.android.accessibility.talkback.gesture.HaroldSoundSets.SoundEvent;
 import com.google.android.accessibility.utils.Role;
 import com.google.android.accessibility.utils.StringBuilderUtils;
 import com.google.android.libraries.accessibility.utils.log.LogUtils;
@@ -74,7 +76,12 @@ public class ScrollPositionFeedbackRule {
             // announcement, so the sound plays first, then the spoken position.
             // The sound is an original Harold tone (R.raw.harold_scroll),
             // composed for Harold; Apple's scroll sound is not copied.
-            feedbackBuilder.setEarcon(R.raw.harold_scroll);
+            // VO-3 (Decisions 20/24): the earcon is the active style's scroll sound
+            // via HaroldSoundSets — harold_scroll stays the Hybrid literal passed
+            // as fallback; under VoiceOver Familiar the page-turn asset plays
+            // instead, and under TalkBack Familiar the base scroll tone.
+            feedbackBuilder.setEarcon(
+                HaroldSoundSets.soundFor(context, SoundEvent.SCROLL, R.raw.harold_scroll));
           }
           return feedbackBuilder.build();
         });
@@ -103,12 +110,19 @@ public class ScrollPositionFeedbackRule {
             StringBuilderUtils.optionalInt("toIndex", toIndex, -1),
             StringBuilderUtils.optionalInt("itemCount", itemCount, -1)));
     if (fromIndex >= 0 && itemCount > 0) {
-      // Harold (layer 4, Batch H, decision 18): the position is always announced in
-      // VoiceOver's position-of-total form — the first visible row of the total,
-      // "Rows 11 of 60" — never as a visible range. fromIndex is that position, so
-      // the single-position template is used unconditionally and the base's range
-      // branch (template_scroll_from_to_count) no longer runs on this path.
-      return context.getString(R.string.template_scroll_from_count, fromIndex + 1, itemCount);
+      // Harold (1.8, James's ruling 2026-12-04): the announcement names the
+      // visible range — "Rows 1 to 3 of 5" — superseding decision 18's
+      // provisional single-point form (flag H-1). The event's toIndex is the
+      // last visible row; when it is missing, degenerate, or out of bounds,
+      // the announcement falls back to the single-position form rather than
+      // announce a range the event did not report.
+      int firstRow = fromIndex + 1;
+      int lastRow = toIndex + 1;
+      if (toIndex > fromIndex && lastRow <= itemCount) {
+        return context.getString(
+            R.string.template_scroll_from_to_count, firstRow, lastRow, itemCount);
+      }
+      return context.getString(R.string.template_scroll_from_count, firstRow, itemCount);
     }
     return "";
   }
