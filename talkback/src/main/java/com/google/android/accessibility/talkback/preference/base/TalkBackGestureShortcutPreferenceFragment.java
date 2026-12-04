@@ -384,11 +384,15 @@ public class TalkBackGestureShortcutPreferenceFragment extends TalkbackBaseFragm
   }
 
   /**
-   * HAROLD (layer 4, Batch M): wires the gesture preset picker. Choosing a named
-   * preset applies it in full through {@link GesturePresetManager} and refreshes this
-   * page's rows from the rewritten preferences; choosing Custom only records the
-   * state — Custom is what detection reports after manual edits, not an applicable
-   * map. The row's summary is the current preset's description.
+   * HAROLD (layer 4, Batch M; D-40): wires the gesture preset picker. The semantics
+   * are: picking a preset applies it; editing gestures afterwards overrides the
+   * recorded preset without dissolving it; picking the recorded preset again after
+   * edits restores it in full. One exception (D-40 recovery): if the live assignments
+   * already match the picked preset's table exactly, the pick only records the
+   * choice — returning true persists it — and rewrites nothing, so a recorded preset
+   * that an earlier build's derivation stamped "custom" is restored by one selection
+   * with every override intact. Choosing Custom only records the state — Custom is
+   * not an applicable map. The row's summary is the current preset's description.
    */
   private void setupGesturePresetPreference(Context context) {
     @Nullable
@@ -402,20 +406,27 @@ public class TalkBackGestureShortcutPreferenceFragment extends TalkbackBaseFragm
           String presetValue = (String) newValue;
           if (!TextUtils.equals(
               presetValue, getString(R.string.pref_harold_gesture_preset_value_custom))) {
-            GesturePresetManager.applyPreset(context, prefs, presetValue);
-            PreferencesActivityUtils.announceText(
-                getString(
-                    R.string.harold_announce_gesture_preset_applied,
-                    GesturePresetManager.getPresetName(context, presetValue)),
-                context);
-            syncBackModePreference();
-            int gestureSet =
-                SharedPreferencesUtils.getIntFromStringPref(
-                    prefs,
-                    getResources(),
-                    R.string.pref_gesture_set_key,
-                    R.string.pref_gesture_set_value_default);
-            updatePreferenceKey(gestureSet);
+            if (GesturePresetManager.assignmentsMatchPreset(context, prefs, presetValue)) {
+              // The live map already IS this preset: record the choice only. A full
+              // apply would rewrite identical assignments — and would also stamp
+              // the preset's Back-mode over the user's own Back-mode setting, which
+              // is a free choice once a preset has been applied (D-40).
+            } else {
+              GesturePresetManager.applyPreset(context, prefs, presetValue);
+              PreferencesActivityUtils.announceText(
+                  getString(
+                      R.string.harold_announce_gesture_preset_applied,
+                      GesturePresetManager.getPresetName(context, presetValue)),
+                  context);
+              syncBackModePreference();
+              int gestureSet =
+                  SharedPreferencesUtils.getIntFromStringPref(
+                      prefs,
+                      getResources(),
+                      R.string.pref_gesture_set_key,
+                      R.string.pref_gesture_set_value_default);
+              updatePreferenceKey(gestureSet);
+            }
           }
           presetPreference.setSummary(
               GesturePresetManager.getPresetSummary(context, presetValue));
@@ -426,11 +437,15 @@ public class TalkBackGestureShortcutPreferenceFragment extends TalkbackBaseFragm
   }
 
   /**
-   * HAROLD (layer 4, Batch M): keeps the recorded preset truthful. If the current
-   * assignments no longer match the recorded preset exactly — a gesture edited by
-   * hand, on this page or in the per-gesture activity — the recorded preset becomes
-   * Custom. Runs on resume only: applying a preset happens while this page is in
-   * front and is never mistaken for a manual edit.
+   * HAROLD (layer 4, Batch M; D-40): the recorded preset is authoritative and this
+   * sync never rewrites it — a preset changes only when the user picks another one
+   * in the picker. (Before D-40 this method persisted the detected preset over the
+   * recorded key on every resume, so merely opening this page could stamp "custom"
+   * over the user's choice — and over the key the battery-phrasing derivation and
+   * the sound-set resolver read.) Detection survives only as information: when the
+   * live assignments differ from the recorded preset's table, the row's summary
+   * notes that the preset is running with the user's changes instead of relabeling
+   * the choice. Runs on resume only.
    */
   private void syncGesturePresetPreference() {
     if (getContext() == null) {
@@ -442,19 +457,24 @@ public class TalkBackGestureShortcutPreferenceFragment extends TalkbackBaseFragm
     if (presetPreference == null) {
       return;
     }
-    String detected = GesturePresetManager.detectPreset(getContext(), prefs);
     String recorded =
         prefs.getString(
             getString(R.string.pref_harold_gesture_preset_key),
             getString(R.string.pref_harold_gesture_preset_default));
-    if (!TextUtils.equals(detected, recorded)) {
-      prefs
-          .edit()
-          .putString(getString(R.string.pref_harold_gesture_preset_key), detected)
-          .apply();
+    presetPreference.setValue(recorded);
+    boolean hasOverrides =
+        !TextUtils.equals(
+                recorded, getString(R.string.pref_harold_gesture_preset_value_custom))
+            && !GesturePresetManager.assignmentsMatchPreset(getContext(), prefs, recorded);
+    if (hasOverrides) {
+      presetPreference.setSummary(
+          getString(
+              R.string.summary_harold_gesture_preset_with_changes,
+              GesturePresetManager.getPresetName(getContext(), recorded)));
+    } else {
+      presetPreference.setSummary(
+          GesturePresetManager.getPresetSummary(getContext(), recorded));
     }
-    presetPreference.setValue(detected);
-    presetPreference.setSummary(GesturePresetManager.getPresetSummary(getContext(), detected));
   }
 
   /** HAROLD (layer 4, Batch M): re-reads the Back-mode row after a preset wrote it. */
