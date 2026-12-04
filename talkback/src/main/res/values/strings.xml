@@ -223,7 +223,7 @@
       with in-screen fingerprint sensors. Descriptions fixed by James.
       Description: These are spoken to the user. [CHAR LIMIT=NONE]
     -->
-    <string name="harold_fingerprint_location_pixel">The fingerprint sensor is above the charging port, in the center of the lower half of the screen, about halfway up the bottom half. Find the charging port at the bottom center of the phone, then move up from there.</string>
+    <string name="harold_fingerprint_location_pixel">The fingerprint sensor is dead center, 2 inches above the bottom of the screen, 2 inches above the charging port, and 4 inches below the time. Find the charging port at the bottom center of the phone, then move up from there.</string>
     <string name="harold_fingerprint_location_galaxy">The fingerprint sensor is above the charging port, dead center, about three inches up from the bottom edge of the screen. Find the charging port at the bottom center of the phone, then move up from there.</string>
     <string name="harold_fingerprint_location_generic">The fingerprint sensor is above the charging port, dead center, in the lower half of the screen. Find the charging port at the bottom center of the phone, then move up from there.</string>
     <!-- Harold settings: battery phrasing choice and fingerprint guidance switch. -->
@@ -865,9 +865,10 @@
       Hybrid (the shipped defaults), TalkBack Familiar (the pre-layer-4 base
       defaults) and VoiceOver Familiar (Hybrid plus the unambiguous VoiceOver
       deltas; see BATCH-M-NOTES.md, flag M-1). "Custom" is not an applicable
-      preset: it records that the current assignments no longer match any
-      named preset exactly. The current preset's description is the picker
-      row's summary, set by TalkBackGestureShortcutPreferenceFragment.
+      preset. The recorded preset is the user's chosen base map and holds
+      until the user picks another (D-40): hand edits are overrides on the
+      recorded preset, noted in the picker row's summary, which
+      TalkBackGestureShortcutPreferenceFragment sets.
       Description: Shown in Harold settings. [CHAR LIMIT=NONE]
     -->
     <string name="pref_harold_gesture_preset_key">pref_harold_gesture_preset_key</string>
@@ -897,6 +898,7 @@
     <string name="summary_harold_gesture_preset_talkback">TalkBack\'s gesture meanings, with the angle gesture for Back.</string>
     <string name="summary_harold_gesture_preset_voiceover">VoiceOver\'s gesture meanings, with the scrub for Back.</string>
     <string name="summary_harold_gesture_preset_custom">Your own gesture assignments.</string>
+    <string name="summary_harold_gesture_preset_with_changes">%1$s — with your changes.</string>
     <string name="harold_announce_gesture_preset_applied">%1$s gesture preset applied</string>
 
   <!-- Template for language options menu item-->
