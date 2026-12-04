@@ -19,6 +19,7 @@ package com.google.android.accessibility.talkback.gesture;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import com.google.android.accessibility.talkback.R;
 
@@ -43,8 +44,15 @@ import com.google.android.accessibility.talkback.R;
  * removing the keys (what Reset does) land on the same map. The TalkBack Familiar
  * column is the pre-layer-4 base table, captured from the pristine {@code
  * donottranslate.xml}; the four gestures TalkBack does not have are handled per flag
- * M-2 in the batch notes. The VoiceOver Familiar column equals the Hybrid column in
- * 1.0 — flag M-1 in the batch notes enumerates why, delta by delta.
+ * M-2 in the batch notes. The VoiceOver Familiar column was a copy of the Hybrid
+ * column through 1.7 (flag M-1); in 1.8 it is a genuine VoiceOver table (Decision 24,
+ * batch VO-1): sixteen rows differ from Hybrid — the one-finger two-direction and
+ * angle gestures and the four-finger swipes are unassigned (VoiceOver has neither
+ * family), and the two-finger horizontal swipes do container navigation instead of
+ * TalkBack's directional scrolling. An install that selected VoiceOver Familiar
+ * before 1.8 holds the old shared-table assignments; {@link
+ * #migrateVoiceOverAssignments} moves them to this column on the 1.8 update,
+ * preserving deliberate overrides.
  */
 public final class GesturePresetManager {
 
@@ -70,18 +78,18 @@ public final class GesturePresetManager {
     {R.string.pref_shortcut_down_key, R.string.shortcut_value_selected_setting_next_action, R.string.shortcut_value_selected_setting_next_action, R.string.shortcut_value_selected_setting_next_action},
     {R.string.pref_shortcut_left_key, R.string.shortcut_value_previous, R.string.shortcut_value_previous, R.string.shortcut_value_previous},
     {R.string.pref_shortcut_right_key, R.string.shortcut_value_next, R.string.shortcut_value_next, R.string.shortcut_value_next},
-    {R.string.pref_shortcut_up_and_down_key, R.string.shortcut_value_select_previous_setting, R.string.shortcut_value_select_previous_setting, R.string.shortcut_value_select_previous_setting},
-    {R.string.pref_shortcut_down_and_up_key, R.string.shortcut_value_select_next_setting, R.string.shortcut_value_select_next_setting, R.string.shortcut_value_select_next_setting},
+    {R.string.pref_shortcut_up_and_down_key, R.string.shortcut_value_select_previous_setting, R.string.shortcut_value_select_previous_setting, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_down_and_up_key, R.string.shortcut_value_select_next_setting, R.string.shortcut_value_select_next_setting, R.string.shortcut_value_unassigned},
     {R.string.pref_shortcut_left_and_right_key, R.string.shortcut_value_scroll_back, R.string.shortcut_value_scroll_back, R.string.shortcut_value_scroll_back},
     {R.string.pref_shortcut_right_and_left_key, R.string.shortcut_value_scroll_forward, R.string.shortcut_value_scroll_forward, R.string.shortcut_value_scroll_forward},
-    {R.string.pref_shortcut_up_and_left_key, R.string.shortcut_value_home, R.string.shortcut_value_home, R.string.shortcut_value_home},
-    {R.string.pref_shortcut_up_and_right_key, R.string.shortcut_value_talkback_breakout, R.string.shortcut_value_talkback_breakout, R.string.shortcut_value_talkback_breakout},
-    {R.string.pref_shortcut_down_and_left_key, R.string.shortcut_value_back, R.string.shortcut_value_back, R.string.shortcut_value_back},
-    {R.string.pref_shortcut_down_and_right_key, R.string.shortcut_value_talkback_breakout, R.string.shortcut_value_talkback_breakout, R.string.shortcut_value_talkback_breakout},
-    {R.string.pref_shortcut_right_and_down_key, R.string.shortcut_value_notifications, R.string.shortcut_value_notifications, R.string.shortcut_value_notifications},
-    {R.string.pref_shortcut_right_and_up_key, R.string.shortcut_value_voice_commands, R.string.shortcut_value_voice_commands, R.string.shortcut_value_voice_commands},
-    {R.string.pref_shortcut_left_and_down_key, R.string.shortcut_value_screen_search, R.string.shortcut_value_screen_search, R.string.shortcut_value_screen_search},
-    {R.string.pref_shortcut_left_and_up_key, R.string.shortcut_value_overview, R.string.shortcut_value_overview, R.string.shortcut_value_overview},
+    {R.string.pref_shortcut_up_and_left_key, R.string.shortcut_value_home, R.string.shortcut_value_home, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_up_and_right_key, R.string.shortcut_value_talkback_breakout, R.string.shortcut_value_talkback_breakout, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_down_and_left_key, R.string.shortcut_value_back, R.string.shortcut_value_back, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_down_and_right_key, R.string.shortcut_value_talkback_breakout, R.string.shortcut_value_talkback_breakout, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_right_and_down_key, R.string.shortcut_value_notifications, R.string.shortcut_value_notifications, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_right_and_up_key, R.string.shortcut_value_voice_commands, R.string.shortcut_value_voice_commands, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_left_and_down_key, R.string.shortcut_value_screen_search, R.string.shortcut_value_screen_search, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_left_and_up_key, R.string.shortcut_value_overview, R.string.shortcut_value_overview, R.string.shortcut_value_unassigned},
     {R.string.pref_shortcut_1finger_2tap_key, R.string.shortcut_value_action_setting_activate_current_action, R.string.shortcut_value_action_setting_activate_current_action, R.string.shortcut_value_action_setting_activate_current_action},
     {R.string.pref_shortcut_1finger_2tap_hold_key, R.string.shortcut_value_perform_long_click_action, R.string.shortcut_value_perform_long_click_action, R.string.shortcut_value_perform_long_click_action},
     {R.string.pref_shortcut_2finger_1tap_key, R.string.shortcut_value_pause_or_resume_feedback, R.string.shortcut_value_pause_or_resume_feedback, R.string.shortcut_value_pause_or_resume_feedback},
@@ -101,16 +109,16 @@ public final class GesturePresetManager {
     {R.string.pref_shortcut_4finger_3tap_key, R.string.shortcut_value_unassigned, R.string.shortcut_value_unassigned, R.string.shortcut_value_unassigned},
     {R.string.pref_shortcut_2finger_swipe_up_key, R.string.shortcut_value_read_from_top, R.string.shortcut_value_scroll_up, R.string.shortcut_value_read_from_top},
     {R.string.pref_shortcut_2finger_swipe_down_key, R.string.shortcut_value_read_from_current, R.string.shortcut_value_scroll_down, R.string.shortcut_value_read_from_current},
-    {R.string.pref_shortcut_2finger_swipe_left_key, R.string.shortcut_value_scroll_left, R.string.shortcut_value_scroll_left, R.string.shortcut_value_scroll_left},
-    {R.string.pref_shortcut_2finger_swipe_right_key, R.string.shortcut_value_scroll_right, R.string.shortcut_value_scroll_right, R.string.shortcut_value_scroll_right},
+    {R.string.pref_shortcut_2finger_swipe_left_key, R.string.shortcut_value_scroll_left, R.string.shortcut_value_scroll_left, R.string.shortcut_value_prev_container},
+    {R.string.pref_shortcut_2finger_swipe_right_key, R.string.shortcut_value_scroll_right, R.string.shortcut_value_scroll_right, R.string.shortcut_value_next_container},
     {R.string.pref_shortcut_3finger_swipe_up_key, R.string.shortcut_value_scroll_forward, R.string.shortcut_value_select_previous_setting, R.string.shortcut_value_scroll_forward},
     {R.string.pref_shortcut_3finger_swipe_down_key, R.string.shortcut_value_scroll_back, R.string.shortcut_value_select_next_setting, R.string.shortcut_value_scroll_back},
     {R.string.pref_shortcut_3finger_swipe_left_key, R.string.shortcut_value_scroll_forward, R.string.shortcut_value_select_previous_setting, R.string.shortcut_value_scroll_forward},
     {R.string.pref_shortcut_3finger_swipe_right_key, R.string.shortcut_value_scroll_back, R.string.shortcut_value_select_next_setting, R.string.shortcut_value_scroll_back},
-    {R.string.pref_shortcut_4finger_swipe_up_key, R.string.shortcut_value_previous_window, R.string.shortcut_value_previous_window, R.string.shortcut_value_previous_window},
-    {R.string.pref_shortcut_4finger_swipe_down_key, R.string.shortcut_value_next_window, R.string.shortcut_value_next_window, R.string.shortcut_value_next_window},
-    {R.string.pref_shortcut_4finger_swipe_left_key, R.string.shortcut_value_prev_container, R.string.shortcut_value_prev_container, R.string.shortcut_value_prev_container},
-    {R.string.pref_shortcut_4finger_swipe_right_key, R.string.shortcut_value_next_container, R.string.shortcut_value_next_container, R.string.shortcut_value_next_container},
+    {R.string.pref_shortcut_4finger_swipe_up_key, R.string.shortcut_value_previous_window, R.string.shortcut_value_previous_window, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_4finger_swipe_down_key, R.string.shortcut_value_next_window, R.string.shortcut_value_next_window, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_4finger_swipe_left_key, R.string.shortcut_value_prev_container, R.string.shortcut_value_prev_container, R.string.shortcut_value_unassigned},
+    {R.string.pref_shortcut_4finger_swipe_right_key, R.string.shortcut_value_next_container, R.string.shortcut_value_next_container, R.string.shortcut_value_unassigned},
     {R.string.pref_shortcut_2finger_2tap_hold_key, R.string.shortcut_value_label_focused_item, R.string.shortcut_value_start_selection_mode, R.string.shortcut_value_label_focused_item},
     {R.string.pref_shortcut_3finger_1tap_hold_key, R.string.shortcut_value_talkback_breakout, R.string.shortcut_value_screen_search, R.string.shortcut_value_talkback_breakout},
     {R.string.pref_shortcut_3finger_2tap_hold_key, R.string.shortcut_value_unassigned, R.string.shortcut_value_cut, R.string.shortcut_value_unassigned},
@@ -156,27 +164,145 @@ public final class GesturePresetManager {
   }
 
   /**
+   * HAROLD (1.8, VO-1 as amended by D-40): one-shot table migration for installs whose
+   * recorded preset is VoiceOver Familiar. Through 1.7 the VoiceOver column equalled
+   * the Hybrid column (flag M-1), so a VoiceOver user's stored assignments hold the old
+   * shared-table values — which the unchanged Hybrid column still names, row for row.
+   * For every row whose effective value (stored value, or the Hybrid default when
+   * unwritten, exactly as {@link #matchesPreset} reads it) still equals that old
+   * shared-table value, this queues the row's VoiceOver value into the caller's editor,
+   * for both gesture sets. A live value that differs from the old shared table is a
+   * deliberate override and is preserved verbatim (D-40 item 5) — with one exception:
+   * the two set-0 three-finger swipe values the inherited update ladder rewrites on
+   * every update (AUDIT-D41 section 6) are the ladder's writes, not a user choice, and
+   * are treated as the old-table values they replaced. The Back-mode preference is not
+   * touched: it is the user's independent setting (D-40 item 2), and a recorded
+   * VoiceOver choice already carries its Scrub stamp from the original application of
+   * the preset. This method does not commit the editor.
+   *
+   * @return true if the recorded preset is VoiceOver Familiar (whether or not any row
+   *     needed a write); false if it names any other preset, in which case nothing is
+   *     queued.
+   */
+  public static boolean migrateVoiceOverAssignments(
+      Context context, SharedPreferences prefs, SharedPreferences.Editor editor) {
+    String recorded =
+        prefs.getString(
+            context.getString(R.string.pref_harold_gesture_preset_key),
+            context.getString(R.string.pref_harold_gesture_preset_value_hybrid));
+    if (!TextUtils.equals(
+        recorded, context.getString(R.string.pref_harold_gesture_preset_value_voiceover))) {
+      return false;
+    }
+    for (int[] row : PRESET_TABLE) {
+      String key = context.getString(row[0]);
+      // The old shared-table value is the Hybrid column's: the pre-1.8 VoiceOver
+      // column equalled it in every row, and this batch leaves the column unchanged.
+      String oldSharedValue = context.getString(row[COLUMN_HYBRID]);
+      String voiceOverValue = context.getString(row[COLUMN_VOICEOVER]);
+      for (int gestureSet = 0; gestureSet < NUMBER_OF_GESTURE_SETS; gestureSet++) {
+        String setKey = GestureShortcutMapping.getPrefKeyWithGestureSet(key, gestureSet);
+        String effective = prefs.getString(setKey, oldSharedValue);
+        if (TextUtils.equals(effective, voiceOverValue)) {
+          continue;
+        }
+        if (TextUtils.equals(effective, oldSharedValue)
+            || isLadderRewrittenSelectorValue(context, row[0], gestureSet, effective)) {
+          editor.putString(setKey, voiceOverValue);
+        }
+        // Any other value is a deliberate override: preserved (no write queued).
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Whether {@code effective} is one of the two values the inherited update ladder's
+   * selector reset writes over the three-finger swipe rows on every update ({@code
+   * SelectorController.assignSelectorShortcuts}, gated at previousVersion &lt; 60111894
+   * in {@code TalkBackUpdateHelper.checkUpdate}, so it fires on every Harold update and
+   * commits before the Harold migration blocks run). The writes land on the raw
+   * (gesture-set-0) keys only. They are upstream's defaults — which happen to be the
+   * TalkBack column's values for these rows — never a Harold user's choice, so the
+   * migration treats them as the old shared-table values they overwrote.
+   */
+  private static boolean isLadderRewrittenSelectorValue(
+      Context context, @StringRes int keyResId, int gestureSet, String effective) {
+    if (gestureSet != 0) {
+      return false;
+    }
+    if (keyResId == R.string.pref_shortcut_3finger_swipe_up_key) {
+      return TextUtils.equals(
+          effective, context.getString(R.string.shortcut_value_select_previous_setting));
+    }
+    if (keyResId == R.string.pref_shortcut_3finger_swipe_down_key) {
+      return TextUtils.equals(
+          effective, context.getString(R.string.shortcut_value_select_next_setting));
+    }
+    return false;
+  }
+
+  /**
    * Detects which preset the current assignments match exactly, comparing the
    * effective value (stored value, or the Hybrid resource default when unwritten) of
-   * every table key in both gesture sets, plus the Back-mode preference. Returns the
-   * "custom" value when nothing matches exactly.
+   * every table key in both gesture sets. Returns the "custom" value when nothing
+   * matches exactly. The Back-mode preference is not part of preset identity (D-40):
+   * a preset stamps it when applied, but afterwards it is the user's independent
+   * setting, and changing it does not dissolve the match.
    *
-   * <p>Hybrid and VoiceOver Familiar write identical values in 1.0 (flag M-1), so the
-   * two are indistinguishable from the assignments alone: when the shared table
-   * matches, the recorded value is kept if it names either of them.
+   * <p>Through 1.7 the Hybrid and VoiceOver columns were identical (flag M-1), so a
+   * shared-table match kept whichever of the two the recorded key named. Since 1.8
+   * (batch VO-1) the columns genuinely differ, so each is tested on its own and the
+   * recorded key plays no part in detection.
    */
   public static String detectPreset(Context context, SharedPreferences prefs) {
-    String hybrid = context.getString(R.string.pref_harold_gesture_preset_value_hybrid);
-    String voiceover = context.getString(R.string.pref_harold_gesture_preset_value_voiceover);
     if (matchesPreset(context, prefs, COLUMN_TALKBACK)) {
       return context.getString(R.string.pref_harold_gesture_preset_value_talkback);
     }
+    if (matchesPreset(context, prefs, COLUMN_VOICEOVER)) {
+      return context.getString(R.string.pref_harold_gesture_preset_value_voiceover);
+    }
     if (matchesPreset(context, prefs, COLUMN_HYBRID)) {
-      String recorded =
-          prefs.getString(context.getString(R.string.pref_harold_gesture_preset_key), hybrid);
-      return TextUtils.equals(recorded, voiceover) ? voiceover : hybrid;
+      return context.getString(R.string.pref_harold_gesture_preset_value_hybrid);
     }
     return context.getString(R.string.pref_harold_gesture_preset_value_custom);
+  }
+
+  /**
+   * HAROLD (D-40): whether the current assignments match the named preset's table
+   * exactly — the test the picker uses to tell a preset running with the user's own
+   * overrides (any value differing from the table) from the pure preset. Back-mode is
+   * excluded, per {@link #detectPreset}: it is a free user setting once a preset has
+   * been applied, not part of preset identity. Returns false for "custom" or an
+   * unrecognized value: Custom has no table to match.
+   */
+  public static boolean assignmentsMatchPreset(
+      Context context, SharedPreferences prefs, String presetValue) {
+    int column = columnForPreset(context, presetValue);
+    return column >= 0 && matchesPreset(context, prefs, column);
+  }
+
+  /**
+   * HAROLD (D-40): the action the named preset's table assigns to the given
+   * preference key, or null when the key is not a preset-table row. A "custom" or
+   * unrecognized preset value has no column of its own; the Hybrid column answers
+   * for it — the recovery basis the update repair restores from, exact for the
+   * selector-clobbered rows because the Hybrid and VoiceOver columns carry the
+   * same scroll values there.
+   */
+  @Nullable
+  public static String getPresetActionForPrefKey(
+      Context context, String presetValue, String prefKey) {
+    int column = columnForPreset(context, presetValue);
+    if (column < 0) {
+      column = COLUMN_HYBRID;
+    }
+    for (int[] row : PRESET_TABLE) {
+      if (TextUtils.equals(context.getString(row[0]), prefKey)) {
+        return context.getString(row[column]);
+      }
+    }
+    return null;
   }
 
   private static boolean matchesPreset(Context context, SharedPreferences prefs, int column) {
@@ -196,12 +322,7 @@ public final class GesturePresetManager {
         }
       }
     }
-    String backMode =
-        prefs.getString(
-            context.getString(R.string.pref_harold_back_mode_key),
-            context.getString(R.string.pref_harold_back_mode_default));
-    return TextUtils.equals(
-        backMode, context.getString(BACK_MODE_VALUE_RES_IDS[column - COLUMN_HYBRID]));
+    return true;
   }
 
   /** Returns the preset's display name (the picker entry text) for a preset value. */
