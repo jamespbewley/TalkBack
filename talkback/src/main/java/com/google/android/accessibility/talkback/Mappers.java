@@ -455,33 +455,11 @@ public final class Mappers {
    * Familiar defaults to "Battery power", every other style to "Battery level".
    */
   private String haroldBatterySentence(int percent) {
-    SharedPreferences prefs = SharedPreferencesUtils.getSharedPreferences(context);
-    String phrasing;
-    if (prefs.contains(context.getString(R.string.pref_harold_battery_phrasing_key))) {
-      // An explicit choice in settings always wins.
-      phrasing =
-          SharedPreferencesUtils.getStringPref(
-              prefs,
-              context.getResources(),
-              R.string.pref_harold_battery_phrasing_key,
-              R.string.pref_harold_battery_phrasing_default);
-    } else {
-      String preset =
-          SharedPreferencesUtils.getStringPref(
-              prefs,
-              context.getResources(),
-              R.string.pref_harold_gesture_preset_key,
-              R.string.pref_harold_gesture_preset_default);
-      phrasing =
-          context.getString(R.string.pref_harold_gesture_preset_value_voiceover).equals(preset)
-              ? "power"
-              : "level";
-    }
-    int templateRes =
-        "power".equals(phrasing)
-            ? R.string.template_harold_battery_power
-            : R.string.template_harold_battery_level;
-    return context.getString(templateRes, String.valueOf(percent));
+    // HAROLD (D-30): the phrasing resolution lives in BatteryMonitor.batterySentence —
+    // the one resolver every battery line uses (this mapper, the service-start line, and
+    // the status-bar item) — so this delegates and the lines can never drift apart. The
+    // behavior is the extracted logic, unchanged.
+    return BatteryMonitor.batterySentence(context, percent);
   }
 
   /**
