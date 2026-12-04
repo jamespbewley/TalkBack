@@ -63,11 +63,6 @@ public class BatteryMonitor extends SameThreadBroadcastReceiver {
   public static final int UNKNOWN_LEVEL = -1;
   private int batteryLevel = UNKNOWN_LEVEL;
 
-  // HAROLD (D-30): the last known level, published process-wide at the same write sites
-  // that maintain batteryLevel, so the compositor's status-bar substitution can read the
-  // monitor's facts without a path to this instance (the compositor holds a Context and
-  // node variables, not the service). UNKNOWN_LEVEL until the first successful read.
-  private static volatile int lastKnownLevel = UNKNOWN_LEVEL;
   private boolean powerConnected;
   private boolean powerSaveMode;
 
@@ -112,9 +107,6 @@ public class BatteryMonitor extends SameThreadBroadcastReceiver {
     // battery intent is the primary seed, backstopped by BATTERY_PROPERTY_CAPACITY
     // (see refreshBatteryLevel).
     refreshBatteryLevel();
-    // HAROLD (D-30): publish the seeded level (the write sites inside refreshBatteryLevel
-    // already publish; this covers the seed as a site in its own right).
-    lastKnownLevel = batteryLevel;
     previousBatteryLevel = batteryLevel;
   }
 
@@ -196,8 +188,6 @@ public class BatteryMonitor extends SameThreadBroadcastReceiver {
     int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0);
     int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
     batteryLevel = getBatteryLevel(scale, level);
-    // HAROLD (D-30): publish the level at the same write site.
-    lastKnownLevel = batteryLevel;
     int plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
     if (plugged != 0) {
       lastPluggedType = plugged;
@@ -224,8 +214,6 @@ public class BatteryMonitor extends SameThreadBroadcastReceiver {
         int capacity = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
         if (capacity >= 0 && capacity <= 100) {
           batteryLevel = capacity;
-          // HAROLD (D-30): publish the level at the same write site.
-          lastKnownLevel = batteryLevel;
         }
       }
     }
@@ -351,11 +339,6 @@ public class BatteryMonitor extends SameThreadBroadcastReceiver {
     return (scale > 0 ? Math.round((level / (float) scale) * 100) : UNKNOWN_LEVEL);
   }
 
-  /** HAROLD (D-30): the last battery level published by the monitor, or UNKNOWN_LEVEL. */
-  public static int getLastKnownLevel() {
-    return lastKnownLevel;
-  }
-
   /**
    * HAROLD: the standalone battery sentence — "Battery level 20%." or "Battery power 20%."
    * — matching the phrasing the user picked in Harold's settings. When the user has not
@@ -364,7 +347,8 @@ public class BatteryMonitor extends SameThreadBroadcastReceiver {
    *
    * <p>This is the single resolver every battery line goes through — the service-start
    * line and the charger lines via {@code Mappers} (which delegates here), and the
-   * status-bar item via the compositor — so the phrasing can never drift between them.
+   * status-bar item via the battery speech-transformer stage — so the phrasing can
+   * never drift between them.
    * (Extracted from {@code Mappers} in D-30, unchanged in behavior.)
    */
   public static String batterySentence(Context context, int percent) {
