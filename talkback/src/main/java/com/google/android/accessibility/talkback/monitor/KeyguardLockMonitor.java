@@ -26,6 +26,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -68,9 +69,11 @@ import com.google.android.libraries.accessibility.utils.log.LogUtils;
  * "Screen off." line is untouched: screen-off and lock are different events, and both are
  * announced, in that order.
  *
- * <p>Also speaks Harold's fingerprint sensor location guidance right after "Screen locked"
- * (every lock screen appearance, per James, with a settings off switch) on devices with a
- * known in-screen sensor — see {@link FingerprintSensorGuide}.
+ * <p>Also speaks Harold's fingerprint sensor location guidance when the lock screen is
+ * ACTIVE — on every wake that lands on the keyguard (James's D-33 ruling: the guidance
+ * belongs to the moment the user is about to reach for the sensor, not to the moment the
+ * screen locks) — with a settings off switch, on devices with a known in-screen sensor —
+ * see {@link FingerprintSensorGuide}.
  *
  * <p>Stability rule: every callback is wrapped so a failure logs and skips; this monitor can
  * never block the accessibility event pipeline.
@@ -125,6 +128,14 @@ public class KeyguardLockMonitor {
     started = true;
     try {
       lastKnownLocked = keyguardManager.isKeyguardLocked();
+      // HAROLD (D-33): if the service (re)starts while the device is already sitting at an
+      // active lock screen, no ACTION_SCREEN_ON will arrive until the next sleep/wake
+      // cycle — fire the fingerprint guidance once now, through the same gates.
+      PowerManager powerManager =
+          (PowerManager) service.getSystemService(Context.POWER_SERVICE);
+      if (powerManager != null && powerManager.isInteractive() && lastKnownLocked) {
+        announceFingerprintGuidance();
+      }
       receiver =
           new BroadcastReceiver() {
             @Override
@@ -134,7 +145,7 @@ public class KeyguardLockMonitor {
               }
               switch (intent.getAction()) {
                 case Intent.ACTION_SCREEN_OFF -> onScreenOff();
-                case Intent.ACTION_SCREEN_ON -> cancelLockChecks();
+                case Intent.ACTION_SCREEN_ON -> onScreenOn();
                 case Intent.ACTION_USER_PRESENT -> onUserPresent();
                 default -> {}
               }
@@ -180,6 +191,32 @@ public class KeyguardLockMonitor {
     }
   }
 
+  /**
+   * HAROLD (D-33): the screen has come on. If the keyguard is showing, the lock screen is
+   * active — the moment the fingerprint guidance belongs to (James's ruling). There is no
+   * once-per-lock-session latch: every wake to the lock screen speaks it again, because
+   * every wake is a fresh occasion on which the user is about to hunt for the sensor by
+   * touch. If the keyguard is not locked (Smart Lock, already unlocked), no lock screen
+   * is active and this stays silent.
+   */
+  private void onScreenOn() {
+    try {
+      // The screen is on, so the screen-off engagement poll's purpose is spent (this was
+      // previously the screen-on case's only behavior, and it is unchanged).
+      cancelLockChecks();
+      if (keyguardManager == null || !keyguardManager.isKeyguardLocked()) {
+        return;
+      }
+      // Silently seed the lock state: this also repairs engagements the screen-off poll
+      // missed (late-engaging keyguard, expired poll window), so the matching "Screen
+      // unlocked." still fires on the unlock side.
+      lastKnownLocked = true;
+      announceFingerprintGuidance();
+    } catch (Exception e) {
+      LogUtils.w(TAG, "Unable to handle the screen-on event: %s", e);
+    }
+  }
+
   private void checkForLockEngagement() {
     try {
       if (!checkingForLock || keyguardManager == null) {
@@ -219,7 +256,6 @@ public class KeyguardLockMonitor {
       pipeline.returnFeedback(
           EVENT_ID_UNTRACKED,
           Feedback.speech(service.getString(R.string.value_harold_screen_locked), speakOptions));
-      announceFingerprintGuidance();
     } catch (Exception e) {
       LogUtils.w(TAG, "Unable to announce the lock: %s", e);
     }
@@ -251,8 +287,10 @@ public class KeyguardLockMonitor {
   }
 
   /**
-   * HAROLD: after "Screen locked", tells the user where the in-screen fingerprint sensor is
-   * (James: every lock screen appearance; settings off switch; known device families only).
+   * HAROLD: tells the user where the in-screen fingerprint sensor is, when the lock screen
+   * is active (James, D-33: on lock screen appearance — every wake to the keyguard — not at
+   * the lock moment; settings off switch; known device families only). Queued, never
+   * interrupting: at wake, the lock screen's own feedback goes first and this follows.
    */
   private void announceFingerprintGuidance() {
     try {
