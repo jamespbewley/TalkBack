@@ -52,22 +52,29 @@ import com.google.android.libraries.accessibility.utils.log.LogUtils;
  * announcement ever fired. (Verified against the API reference and the AOSP framework
  * manifest, 2026-12-03.)
  *
- * <p>Mechanism instead — plain broadcasts any app may receive: on {@code ACTION_SCREEN_OFF},
- * poll {@link KeyguardManager#isKeyguardLocked()} on a short schedule (first check after a
- * brief settle delay, then every couple of seconds for a bounded window) and speak the first
- * time the keyguard is observed engaged. The settle delay also guarantees the speech is
- * enqueued after {@code RingerModeAndScreenMonitor}'s screen-off handling has run its {@code
- * clearQueues()}, which would otherwise wipe it. On {@code ACTION_USER_PRESENT} — the real
- * locked-to-unlocked transition — speak "Screen unlocked." if a lock engagement was observed
- * (or seeded) beforehand. The base's own copy of the unlock announcement in {@code
- * RingerModeAndScreenMonitor} is suppressed via {@code setSuppressDeviceUnlockedSpeech} so
- * the line is never spoken twice.
+ * <p>Mechanism instead — plain broadcasts any app may receive, plus a deterministic
+ * hand-off between the two service-owned monitors (D-38): on {@code ACTION_SCREEN_OFF}, a
+ * fast ladder polls {@link KeyguardManager#isKeyguardLocked()} (first check ~150 ms, then
+ * ~250 ms cadence, for a bounded window), and {@code RingerModeAndScreenMonitor}'s
+ * background screen-off handler calls {@link #onScreenOffQueuesCleared()} immediately after
+ * its {@code clearQueues()} — so the first engagement check runs post-clear by
+ * construction, not by a racy settle delay (the earlier 600 ms delay let a fingerprint
+ * user's ordinary lock-wake cycle outrun the announcement entirely: any {@code
+ * ACTION_SCREEN_ON} cancelled the watch before its first check ever ran). The line is
+ * announced on OBSERVED engagement, tracked by {@code announcedForThisEngagement}
+ * separately from the lock state: a screen-on by itself cancels nothing, and an engagement
+ * that was never announced is announced at wake if the keyguard is up; silence is reserved
+ * for an engagement that has already ended ({@code ACTION_USER_PRESENT} arrived first). On
+ * screen-on the lock state is re-synced from {@code isKeyguardLocked()} in both directions,
+ * so a missed unlock broadcast cannot wedge later announcements. On {@code
+ * ACTION_USER_PRESENT} — the real locked-to-unlocked transition — speak "Screen unlocked."
+ * if a lock engagement was observed (or seeded) beforehand. The base's own copy of the
+ * unlock announcement in {@code RingerModeAndScreenMonitor} is suppressed via {@code
+ * setSuppressDeviceUnlockedSpeech} so the line is never spoken twice.
  *
- * <p>Known limit, accepted: a keyguard that engages later than the check window after
- * screen-off (a very long lock delay) is missed, as is a lock-unlock cycle that completes
- * inside the first settle delay (no lock screen was ever really presented). The base's
- * "Screen off." line is untouched: screen-off and lock are different events, and both are
- * announced, in that order.
+ * <p>Known limit: a keyguard that engages later than the check window after screen-off (a
+ * very long lock delay) is still missed by the ladder, though a later wake to that lock
+ * screen announces the engagement then (it was never announced and has not ended).
  *
  * <p>Also speaks Harold's fingerprint sensor location guidance when the lock screen is
  * ACTIVE — on every wake that lands on the keyguard (James's D-33 ruling: the guidance
@@ -81,13 +88,16 @@ import com.google.android.libraries.accessibility.utils.log.LogUtils;
 public class KeyguardLockMonitor {
   private static final String TAG = "KeyguardLockMonitor";
 
-  // Delay before the first isKeyguardLocked() check after screen-off: long enough for the
-  // keyguard to engage on an immediate lock and for the base's screen-off queue clear to
-  // have run; short enough that "Screen locked" still lands as part of the lock moment.
-  private static final long FIRST_CHECK_DELAY_MS = 600;
-  // Re-check cadence while the screen stays off and no engagement has been observed yet
-  // (covers the system's "lock after screen off" delay settings).
-  private static final long RECHECK_INTERVAL_MS = 2000;
+  // Delay before the first isKeyguardLocked() check after screen-off. D-38: the ladder is
+  // only a backstop now — the deterministic first check is RingerModeAndScreenMonitor's
+  // post-clearQueues() callback — so it runs fast (~150 ms) instead of the old 600 ms
+  // settle delay, which existed solely to outwait that queue clear and let fast
+  // fingerprint lock cycles slip past unannounced.
+  private static final long FIRST_CHECK_DELAY_MS = 150;
+  // Re-check cadence while no engagement has been observed yet (covers the system's
+  // "lock after screen off" delay settings). D-38: tightened from 2000 ms to ~250 ms so a
+  // late-engaging keyguard is caught promptly, inside the same window as before.
+  private static final long RECHECK_INTERVAL_MS = 250;
   // Total window after screen-off during which engagement is watched for.
   private static final long CHECK_WINDOW_MS = 30000;
 
@@ -102,6 +112,13 @@ public class KeyguardLockMonitor {
   // must not race "Harold starting". The seed does count as a known locked state for the
   // unlock side: the first real unlock after boot is a real transition and is announced.
   private boolean lastKnownLocked = false;
+
+  // D-38: whether "Screen locked." has been announced for the current engagement. Tracked
+  // separately from lastKnownLocked: the state can be seeded or observed silently (service
+  // start, screen-on re-sync) before the announcement has had its chance, and a screen-on
+  // must never cancel an announcement that is still owed. Reset only when the engagement
+  // ends — ACTION_USER_PRESENT, or a screen-on re-sync that finds the keyguard unlocked.
+  private boolean announcedForThisEngagement = false;
 
   @Nullable private BroadcastReceiver receiver;
   private boolean checkingForLock = false;
@@ -192,25 +209,67 @@ public class KeyguardLockMonitor {
   }
 
   /**
-   * HAROLD (D-33): the screen has come on. If the keyguard is showing, the lock screen is
-   * active — the moment the fingerprint guidance belongs to (James's ruling). There is no
-   * once-per-lock-session latch: every wake to the lock screen speaks it again, because
-   * every wake is a fresh occasion on which the user is about to hunt for the sensor by
-   * touch. If the keyguard is not locked (Smart Lock, already unlocked), no lock screen
-   * is active and this stays silent.
+   * HAROLD (D-38): called by {@code RingerModeAndScreenMonitor}'s background screen-off
+   * handler immediately after it runs {@code TalkBackService.clearQueues()}. This is the
+   * deterministic first engagement check: post-clear by construction, so the lock line
+   * queued here cannot be wiped by that clear (the race the old 600 ms settle delay was
+   * guessing around). The work is posted to this monitor's main-thread handler to keep
+   * every state transition and utterance on the one thread the broadcasts already use;
+   * the post itself is enqueued only after the clear has run to completion. Fail-open:
+   * fully wrapped, and a failure here leaves the fast ladder (armed at screen-off) as the
+   * backstop.
+   */
+  public void onScreenOffQueuesCleared() {
+    handler.post(
+        () -> {
+          try {
+            if (keyguardManager == null || !keyguardManager.isKeyguardLocked()) {
+              // Not engaged yet (lock-delay settings): the ladder keeps watching.
+              return;
+            }
+            // Engaged: the ladder's purpose is spent.
+            cancelLockChecks();
+            observeLockEngagement();
+          } catch (Exception e) {
+            LogUtils.w(TAG, "Unable to handle the queues-cleared callback: %s", e);
+          }
+        });
+  }
+
+  /**
+   * HAROLD (D-33 + D-38): the screen has come on. Two jobs, in order:
+   *
+   * <p>(D-38) Re-sync the lock state from {@code isKeyguardLocked()} in BOTH directions.
+   * If the keyguard is up, this wake is an observation of the engagement: if it was never
+   * announced, "Screen locked." is spoken now — a screen-on no longer cancels an owed
+   * announcement (the pre-D-38 behavior, cancelling the watch here, is what silenced fast
+   * fingerprint lock cycles). If the keyguard is NOT up, any known engagement has ended
+   * (its unlock broadcast was missed or raced), so the state and the announced flag are
+   * cleared — the bookkeeping heals itself and cannot wedge later announcements.
+   *
+   * <p>(D-33) If the keyguard is showing, the lock screen is active — the moment the
+   * fingerprint guidance belongs to (James's ruling). There is no once-per-lock-session
+   * latch: every wake to the lock screen speaks it again, because every wake is a fresh
+   * occasion on which the user is about to hunt for the sensor by touch. If the keyguard
+   * is not locked (Smart Lock, already unlocked), no lock screen is active and the
+   * guidance stays silent.
    */
   private void onScreenOn() {
     try {
-      // The screen is on, so the screen-off engagement poll's purpose is spent (this was
-      // previously the screen-on case's only behavior, and it is unchanged).
-      cancelLockChecks();
-      if (keyguardManager == null || !keyguardManager.isKeyguardLocked()) {
+      if (keyguardManager == null) {
         return;
       }
-      // Silently seed the lock state: this also repairs engagements the screen-off poll
-      // missed (late-engaging keyguard, expired poll window), so the matching "Screen
+      if (!keyguardManager.isKeyguardLocked()) {
+        // Self-healing re-sync: an ended engagement is an ended engagement, even if its
+        // ACTION_USER_PRESENT never landed.
+        lastKnownLocked = false;
+        announcedForThisEngagement = false;
+        return;
+      }
+      // Observing the engagement here also repairs engagements the screen-off watch
+      // missed (late-engaging keyguard, expired watch window), so the matching "Screen
       // unlocked." still fires on the unlock side.
-      lastKnownLocked = true;
+      observeLockEngagement();
       announceFingerprintGuidance();
     } catch (Exception e) {
       LogUtils.w(TAG, "Unable to handle the screen-on event: %s", e);
@@ -224,7 +283,7 @@ public class KeyguardLockMonitor {
       }
       if (keyguardManager.isKeyguardLocked()) {
         checkingForLock = false;
-        onLockEngaged();
+        observeLockEngagement();
         return;
       }
       if (SystemClock.uptimeMillis() - screenOffTimeMs < CHECK_WINDOW_MS) {
@@ -243,12 +302,22 @@ public class KeyguardLockMonitor {
     handler.removeCallbacks(lockCheckRunnable);
   }
 
-  private void onLockEngaged() {
+  /**
+   * HAROLD (D-38): records an observed keyguard engagement and announces it — exactly
+   * once per engagement. Callers (the post-clear callback, the ladder, the screen-on
+   * re-sync) invoke this only when {@code isKeyguardLocked()} is true at that moment, so
+   * an engagement that has already ended is never announced after the fact. The utterance
+   * is the single existing call — "Screen locked.", nothing appended (James's
+   * requirement); the fingerprint guidance is NOT spoken here (it belongs to the
+   * lock-screen-active moment, see {@link #onScreenOn()}).
+   */
+  private void observeLockEngagement() {
     try {
-      if (lastKnownLocked) {
+      lastKnownLocked = true;
+      if (announcedForThisEngagement) {
         return;
       }
-      lastKnownLocked = true;
+      announcedForThisEngagement = true;
       SpeakOptions speakOptions =
           SpeakOptions.create()
               .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
@@ -268,9 +337,13 @@ public class KeyguardLockMonitor {
         // No lock engagement was observed (e.g. Smart Lock kept the device unlocked, or a
         // swipe-only keyguard): not a locked-to-unlocked transition, so stay silent —
         // James's rule is that "Screen unlocked" belongs to the real transition only.
+        // The engagement (if any) has ended either way, so the announced flag resets
+        // here too: nothing about it may be announced after this point.
+        announcedForThisEngagement = false;
         return;
       }
       lastKnownLocked = false;
+      announcedForThisEngagement = false;
       // Same speech options the base used for this line, so it behaves identically in the
       // speech queue; the base's own copy is suppressed (see TalkBackService).
       SpeakOptions speakOptions =
