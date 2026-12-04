@@ -40,6 +40,13 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * the D-35 audit; the stack-scroller id is AOSP's {@code NotificationStackScrollLayout}
  * id, included as the audit's second test. One UI equivalents are unconfirmed — the
  * three-test gate (id / stack parent / ancestor) plus fail-open is the mitigation.
+ *
+ * <p>D-37 reuses this gate for action labels: {@link #isNotificationRowAnywhere} decides
+ * whether a node's dismiss action is labelled "Clear" (notifications) instead of
+ * "Dismiss" (everything else). Per James's ruling (2026-12-04), "Clear" applies wherever
+ * notifications pop up — the Notification Center, heads-up banners, and the lock screen —
+ * so that test deliberately does NOT require shade-stack ancestry: a row is a row on any
+ * of those surfaces, and the row view-id leg above is what identifies it there.
  */
 public final class NotificationRowGate {
 
@@ -95,6 +102,25 @@ public final class NotificationRowGate {
     } catch (RuntimeException e) {
       return false;
     }
+  }
+
+  /**
+   * HAROLD (D-37): whether {@code node} is a notification row — or sits inside one, as
+   * group child rows sit inside their summary row — on ANY surface where notifications
+   * pop up: the Notification Center, heads-up banners, and the lock screen. This is the
+   * gate for the "Clear" action label (see {@code CustomActionMenu}): James's ruling
+   * (2026-12-04) is that clearing a notification is called "Clear" everywhere
+   * notifications appear, so unlike a shade-only test this one deliberately does NOT
+   * require stack-scroller ancestry — heads-up rows wear the same row class outside the
+   * shade and are caught by the row view-id leg of {@link #isNotificationRow}, and
+   * lock-screen rows ride the same stack as the shade. The identification is the D-35
+   * gate's: SystemUI package plus row view-id, stack-parent, or ancestor evidence —
+   * structural, never textual — and it fails open: an unidentified node is not a row,
+   * and its dismiss action keeps the general "Dismiss" label.
+   */
+  public static boolean isNotificationRowAnywhere(
+      @Nullable AccessibilityNodeInfoCompat node) {
+    return isWithinNotificationRow(node);
   }
 
   /**
