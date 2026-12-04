@@ -2451,6 +2451,13 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
     -->
     <string name="title_action_dismiss">Dismiss</string>
     <!--
+      HAROLD (D-37): A menu option that clears a notification.
+      Description: This is presented to the user when a notification supports a "dismiss"
+      action, wherever notifications appear (Notification Center, heads-up banners, lock
+      screen). Other elements keep the "Dismiss" label above. [CHAR LIMIT=NONE]
+    -->
+    <string name="title_action_clear">Clear</string>
+    <!--
       Source: A TalkBack menu option that allows expanding an element on the screen.
       Description: This is presented to the user when an element supports a "expand" action. [CHAR LIMIT=NONE]
     -->
