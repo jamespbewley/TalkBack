@@ -31,6 +31,7 @@ import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.compositor.AccessibilityNodeFeedbackUtils;
 import com.google.android.accessibility.talkback.compositor.CompositorUtils;
 import com.google.android.accessibility.talkback.compositor.GlobalVariables;
+import com.google.android.accessibility.talkback.compositor.NotificationRowGate;
 import com.google.android.accessibility.talkback.imagecaption.ImageContents;
 import com.google.android.accessibility.utils.AccessibilityNodeInfoUtils;
 import com.google.android.accessibility.utils.Role;
@@ -332,13 +333,24 @@ public class TreeNodesDescription {
               .append(String.format(", isAccessibilityFocusable=%b", isAccessibilityFocusable));
 
           if (isVisible && (!isAccessibilityFocusable || shouldAppendChildNode)) {
-            // Join the tree description of child node.
-            CharSequence description =
-                getAppendedTreeDescription(
-                    childNode, event, shouldIterateChildren, shouldAppendChildNode);
-            logString.append(
-                String.format("\n        > appendChildNodeDescription= {%s}", description));
-            joinList.add(description);
+            if (NotificationRowGate.isUnlabelledImageWithinNotificationRow(
+                childNode, imageContents)) {
+              // HAROLD (D-35): an unlabelled decorative icon inside a notification row —
+              // the framework templates put one in every notification's header —
+              // contributes nothing to the row's reading, not even the generated "image"
+              // type word. Labelled images are untouched and keep their labels. The skip
+              // is at the child-append point, so it holds whichever sub-route would have
+              // generated the word.
+              logString.append(", haroldSkipsUnlabelledNotificationIcon");
+            } else {
+              // Join the tree description of child node.
+              CharSequence description =
+                  getAppendedTreeDescription(
+                      childNode, event, shouldIterateChildren, shouldAppendChildNode);
+              logString.append(
+                  String.format("\n        > appendChildNodeDescription= {%s}", description));
+              joinList.add(description);
+            }
           }
         }
       }
