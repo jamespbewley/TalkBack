@@ -48,7 +48,6 @@ import com.google.android.accessibility.utils.StringBuilderUtils;
 import com.google.android.accessibility.utils.broadcast.SameThreadBroadcastReceiver;
 import com.google.android.accessibility.utils.monitor.DisplayMonitor;
 import com.google.android.accessibility.utils.monitor.DisplayMonitor.DisplayStateChangedListener;
-import com.google.android.accessibility.utils.output.FeedbackController;
 import com.google.android.accessibility.utils.output.FeedbackItem;
 import com.google.android.accessibility.utils.output.SpeechController;
 import com.google.android.accessibility.utils.output.SpeechController.SpeakOptions;
@@ -294,39 +293,22 @@ public class RingerModeAndScreenMonitor extends SameThreadBroadcastReceiver
       LogUtils.w(TAG, "Unable to hand off to the keyguard lock monitor: %s", e);
     }
 
-    // Speak whatever remains in ttsText (ringer state only), with the beep in normal mode.
+    // Speak whatever remains in ttsText (ringer state only).
+    // HAROLD (Decisions 20/24, VO-3): the volume beep that used to ride this utterance
+    // in normal ringer mode has RETIRED into KeyguardLockMonitor's single lock choice
+    // — that monitor alone emits lock feedback (the active style's lock sound, or
+    // "Screen locked."), so a locking screen-off can never produce beep + set sound +
+    // speech. A screen-off that does not engage the keyguard is silent here now: lock
+    // feedback belongs to the lock transition, not to the screen going dark. The
+    // ringer-state speech below is unchanged, and the watch unlock chime in
+    // handleDeviceUnlocked — a different feedback, not a lock sound — is untouched.
     // REFERTO: Do not have any screen off message and any chime for Android Wear.
-    if (!isWatch) {
+    if (!isWatch && ttsText.length() > 0) {
       SpeakOptions speakOptions =
           SpeakOptions.create()
               .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
               .setFlags(FeedbackItem.FLAG_NO_HISTORY);
-      final float volume;
-      if (ringerMode == AudioManager.RINGER_MODE_NORMAL) {
-        // Gets TalkBack's default earcon volume from FeedbackController.
-        final float talkbackVolume = getStreamVolume(FeedbackController.DEFAULT_STREAM);
-        if ((talkbackVolume > 0)
-            && (audioManager.isWiredHeadsetOn() || audioManager.isBluetoothA2dpOn())) {
-          // TODO: refactor the following lines.
-          // Play the ringer beep on the default (music) stream to avoid
-          // issues with ringer audio (e.g. no speech on ICS and
-          // interruption of music on JB). Adjust playback volume to
-          // compensate for music volume.
-          final float ringVolume = getStreamVolume(AudioManager.STREAM_RING);
-          volume = Math.min(1.0f, (ringVolume / talkbackVolume));
-        } else {
-          volume = 1.0f;
-        }
-        // Normally we'll play the volume beep on the ring stream.
-        Feedback.Part.Builder partBuilder =
-            Feedback.part().setSound(Feedback.Sound.create(R.raw.volume_beep, 1.0f, volume));
-        if (ttsText.length() > 0) {
-          partBuilder.speech(ttsText, speakOptions);
-        }
-        pipeline.returnFeedback(eventId, partBuilder);
-      } else if (ttsText.length() > 0) {
-        pipeline.returnFeedback(eventId, Feedback.speech(ttsText, speakOptions));
-      }
+      pipeline.returnFeedback(eventId, Feedback.speech(ttsText, speakOptions));
     }
   }
 
@@ -451,17 +433,8 @@ public class RingerModeAndScreenMonitor extends SameThreadBroadcastReceiver
     StringBuilderUtils.appendWithSeparator(builder, announcement);
   }
 
-  /**
-   * Returns the volume a stream as a fraction of its maximum volume.
-   *
-   * @param streamType The stream type for which to return the volume.
-   * @return The stream volume as a fraction of its maximum volume.
-   */
-  private float getStreamVolume(int streamType) {
-    final int currentVolume = audioManager.getStreamVolume(streamType);
-    final int maxVolume = audioManager.getStreamMaxVolume(streamType);
-    return (currentVolume / (float) maxVolume);
-  }
+  // HAROLD (VO-3): the base's private getStreamVolume() helper was removed with the
+  // retired screen-off beep above — the beep's volume compensation was its only caller.
 
   /** Registers a dialog to be auto-cancelled when the screen turns off. */
   public void registerDialog(DialogInterface dialog) {
