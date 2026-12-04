@@ -1792,9 +1792,15 @@ public class TalkBackService extends AccessibilityServiceCompat
     // shade-title substitution, which fires only when the whole utterance is a stock shade
     // title and so also catches shade titles spoken as node labels or announcements,
     // routes the window-title remap cannot see.
+    // HAROLD (D-36): a third stage, the launcher-page substitution, runs last — it fires
+    // only when the whole utterance is the launcher's stock page announcement ("Home
+    // screen 1 of 2"), the verbatim announcement route the package-gated pager
+    // composition cannot reach, and it cannot match either earlier stage's output.
     speechController.setSpeechTextTransformer(
         new CompositeSpeechTextTransformer(
-            pronunciationDictionary, new ShadeTitleSpeechTransformer()));
+            pronunciationDictionary,
+            new ShadeTitleSpeechTransformer(),
+            new LauncherPageSpeechTransformer()));
 
     if (FeatureFlagReader.enableAggressiveChunking(this)) {
       FeedbackProcessingUtils.enableAggressiveChunking();
