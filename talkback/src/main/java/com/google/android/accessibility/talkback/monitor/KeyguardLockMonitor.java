@@ -24,6 +24,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -34,6 +35,9 @@ import com.google.android.accessibility.talkback.Feedback;
 import com.google.android.accessibility.talkback.Pipeline.FeedbackReturner;
 import com.google.android.accessibility.talkback.R;
 import com.google.android.accessibility.talkback.TalkBackService;
+import com.google.android.accessibility.talkback.gesture.HaroldSoundSets;
+import com.google.android.accessibility.talkback.gesture.HaroldSoundSets.SoundEvent;
+import com.google.android.accessibility.utils.SharedPreferencesUtils;
 import com.google.android.accessibility.utils.output.FeedbackItem;
 import com.google.android.accessibility.utils.output.SpeechController;
 import com.google.android.accessibility.utils.output.SpeechController.SpeakOptions;
@@ -55,7 +59,9 @@ import com.google.android.libraries.accessibility.utils.log.LogUtils;
  * <p>Mechanism instead — plain broadcasts any app may receive, plus a deterministic
  * hand-off between the two service-owned monitors (D-38): on {@code ACTION_SCREEN_OFF}, a
  * fast ladder polls {@link KeyguardManager#isKeyguardLocked()} (first check ~150 ms, then
- * ~250 ms cadence, for a bounded window), and {@code RingerModeAndScreenMonitor}'s
+ * ~250 ms cadence for the first few seconds, backing off to ~2 s cadence for up to five
+ * minutes — round 2, so real "automatically lock" delays are spanned), and {@code
+ * RingerModeAndScreenMonitor}'s
  * background screen-off handler calls {@link #onScreenOffQueuesCleared()} immediately after
  * its {@code clearQueues()} — so the first engagement check runs post-clear by
  * construction, not by a racy settle delay (the earlier 600 ms delay let a fingerprint
@@ -63,8 +69,11 @@ import com.google.android.libraries.accessibility.utils.log.LogUtils;
  * ACTION_SCREEN_ON} cancelled the watch before its first check ever ran). The line is
  * announced on OBSERVED engagement, tracked by {@code announcedForThisEngagement}
  * separately from the lock state: a screen-on by itself cancels nothing, and an engagement
- * that was never announced is announced at wake if the keyguard is up; silence is reserved
- * for an engagement that has already ended ({@code ACTION_USER_PRESENT} arrived first). On
+ * that was never announced is announced at wake if the keyguard is up — or re-offered at
+ * the next screen-off (round 2) — and the line itself is queued uninterruptible by new
+ * speech, the mode "Screen unlocked." already used, so the speech queue cannot flush it
+ * unheard; silence is reserved for an engagement that has already ended ({@code
+ * ACTION_USER_PRESENT} arrived first). On
  * screen-on the lock state is re-synced from {@code isKeyguardLocked()} in both directions,
  * so a missed unlock broadcast cannot wedge later announcements. On {@code
  * ACTION_USER_PRESENT} — the real locked-to-unlocked transition — speak "Screen unlocked."
@@ -72,9 +81,19 @@ import com.google.android.libraries.accessibility.utils.log.LogUtils;
  * unlock announcement in {@code RingerModeAndScreenMonitor} is suppressed via {@code
  * setSuppressDeviceUnlockedSpeech} so the line is never spoken twice.
  *
- * <p>Known limit: a keyguard that engages later than the check window after screen-off (a
- * very long lock delay) is still missed by the ladder, though a later wake to that lock
- * screen announces the engagement then (it was never announced and has not ended).
+ * <p>Lock and unlock feedback is CHOSEN here, once (Decisions 20/24, VO-3): this monitor
+ * is the single chooser for both transitions. When sound feedback is on and the active
+ * style's sound set has a sound for the event ({@link HaroldSoundSets}), the sound plays
+ * INSTEAD of the speech line; otherwise "Screen locked." / "Screen unlocked." speak
+ * exactly as they always have — the speech lines are the fallback, never removed. {@code
+ * RingerModeAndScreenMonitor}'s screen-off beep retired into this choice, so a lock can
+ * never produce beep + set sound + speech.
+ *
+ * <p>Known limit: a keyguard that engages later than the (now five-minute) check window
+ * after screen-off is still missed by the ladder, though a later wake to that lock screen
+ * announces the engagement then (it was never announced and has not ended). And if the
+ * keyguard never engages at all (Smart Lock holding the device unlocked), there is no
+ * lock to announce and the line correctly does not speak.
  *
  * <p>Also speaks Harold's fingerprint sensor location guidance when the lock screen is
  * ACTIVE — on every wake that lands on the keyguard (James's D-33 ruling: the guidance
@@ -98,8 +117,18 @@ public class KeyguardLockMonitor {
   // "lock after screen off" delay settings). D-38: tightened from 2000 ms to ~250 ms so a
   // late-engaging keyguard is caught promptly, inside the same window as before.
   private static final long RECHECK_INTERVAL_MS = 250;
-  // Total window after screen-off during which engagement is watched for.
-  private static final long CHECK_WINDOW_MS = 30000;
+  // D-38 round 2: how long the ladder keeps the fast (~250 ms) cadence before backing
+  // off. Prompt engagements — the ordinary case — are caught inside this phase.
+  private static final long FAST_RECHECK_PHASE_MS = 5000;
+  // D-38 round 2: cadence after the fast phase, while the ladder watches for a
+  // late-engaging keyguard (realistic "automatically lock" delays run from seconds to
+  // a couple of minutes). A 2 s poll on a sleeping screen costs negligibly.
+  private static final long SLOW_RECHECK_INTERVAL_MS = 2000;
+  // Total window after screen-off during which engagement is watched for. D-38 round 2:
+  // extended from 30 s to 5 minutes so the backoff ladder spans real lock delays;
+  // beyond the window, the wake observation remains the guarantee (an engagement still
+  // current at the next wake is announced then — see onScreenOn()).
+  private static final long CHECK_WINDOW_MS = 300000;
 
   private final TalkBackService service;
   private final FeedbackReturner pipeline;
@@ -196,8 +225,24 @@ public class KeyguardLockMonitor {
 
   private void onScreenOff() {
     try {
-      if (lastKnownLocked) {
+      if (lastKnownLocked && announcedForThisEngagement) {
+        // Same engagement, already announced: nothing is owed.
         return;
+      }
+      if (lastKnownLocked) {
+        // D-38 round 2: this engagement was observed but never announced — its queued
+        // item was killed before it could speak (a queue clear is the one killer left
+        // once the line is unflushable). Every screen-off is a fresh chance to announce
+        // an engagement that is still owed. Re-check the keyguard live first: if it is
+        // still engaged, announce now; if it has actually disengaged (its unlock
+        // broadcast was missed), heal the state instead and let the ladder below watch
+        // for the next engagement — the self-heal applied on the off side too.
+        if (keyguardManager != null && keyguardManager.isKeyguardLocked()) {
+          observeLockEngagement();
+          return;
+        }
+        lastKnownLocked = false;
+        announcedForThisEngagement = false;
       }
       checkingForLock = true;
       screenOffTimeMs = SystemClock.uptimeMillis();
@@ -286,8 +331,13 @@ public class KeyguardLockMonitor {
         observeLockEngagement();
         return;
       }
-      if (SystemClock.uptimeMillis() - screenOffTimeMs < CHECK_WINDOW_MS) {
-        handler.postDelayed(lockCheckRunnable, RECHECK_INTERVAL_MS);
+      long elapsedMs = SystemClock.uptimeMillis() - screenOffTimeMs;
+      if (elapsedMs < CHECK_WINDOW_MS) {
+        // Fast cadence while a prompt engagement is still likely, then back off for
+        // the long watch (D-38 round 2).
+        handler.postDelayed(
+            lockCheckRunnable,
+            elapsedMs < FAST_RECHECK_PHASE_MS ? RECHECK_INTERVAL_MS : SLOW_RECHECK_INTERVAL_MS);
       } else {
         checkingForLock = false;
       }
@@ -306,8 +356,9 @@ public class KeyguardLockMonitor {
    * HAROLD (D-38): records an observed keyguard engagement and announces it — exactly
    * once per engagement. Callers (the post-clear callback, the ladder, the screen-on
    * re-sync) invoke this only when {@code isKeyguardLocked()} is true at that moment, so
-   * an engagement that has already ended is never announced after the fact. The utterance
-   * is the single existing call — "Screen locked.", nothing appended (James's
+   * an engagement that has already ended is never announced after the fact. The
+   * announcement is the single choice described in the class doc: the set's lock sound,
+   * or the single existing speech call — "Screen locked.", nothing appended (James's
    * requirement); the fingerprint guidance is NOT spoken here (it belongs to the
    * lock-screen-active moment, see {@link #onScreenOn()}).
    */
@@ -318,9 +369,24 @@ public class KeyguardLockMonitor {
         return;
       }
       announcedForThisEngagement = true;
+      // HAROLD (Decisions 20/24, VO-3): the single lock choice — sounds on and the
+      // active set has a lock sound → the sound plays instead of the speech line.
+      // The engagement counts as announced either way: the user got lock feedback.
+      int lockSound = lockFeedbackSound(SoundEvent.LOCK);
+      if (lockSound != 0) {
+        pipeline.returnFeedback(EVENT_ID_UNTRACKED, Feedback.sound(lockSound));
+        return;
+      }
+      // D-38 round 2: the line is queued UNINTERRUPTIBLE BY NEW SPEECH — the same mode
+      // "Screen unlocked." ships with below. As a plain INTERRUPT item it could be
+      // flushed from the queue unheard by the wake storm (window/focus interrupts
+      // arriving while an uninterruptible announcement held the floor), and this flag —
+      // set at queue time — then sealed the loss for the whole engagement. Unflushable,
+      // the line waits directly behind whatever is speaking and is heard next.
       SpeakOptions speakOptions =
           SpeakOptions.create()
-              .setQueueMode(SpeechController.QUEUE_MODE_INTERRUPT)
+              .setQueueMode(
+                  SpeechController.QUEUE_MODE_INTERRUPT_AND_UNINTERRUPTIBLE_BY_NEW_SPEECH)
               .setFlags(FeedbackItem.FLAG_NO_HISTORY);
       pipeline.returnFeedback(
           EVENT_ID_UNTRACKED,
@@ -344,6 +410,14 @@ public class KeyguardLockMonitor {
       }
       lastKnownLocked = false;
       announcedForThisEngagement = false;
+      // HAROLD (Decisions 20/24, VO-3): the single unlock choice, mirroring the lock
+      // side — sounds on and the set has an unlock sound (VoiceOver Familiar only;
+      // TalkBack and Hybrid have none) → the sound plays instead of the speech line.
+      int unlockSound = lockFeedbackSound(SoundEvent.UNLOCK);
+      if (unlockSound != 0) {
+        pipeline.returnFeedback(EVENT_ID_UNTRACKED, Feedback.sound(unlockSound));
+        return;
+      }
       // Same speech options the base used for this line, so it behaves identically in the
       // speech queue; the base's own copy is suppressed (see TalkBackService).
       SpeakOptions speakOptions =
@@ -356,6 +430,33 @@ public class KeyguardLockMonitor {
           Feedback.speech(service.getString(R.string.value_device_unlocked), speakOptions));
     } catch (Exception e) {
       LogUtils.w(TAG, "Unable to announce the unlock: %s", e);
+    }
+  }
+
+  /**
+   * HAROLD (Decisions 20/24, VO-3): the active sound set's sound for a lock/unlock
+   * event, or 0 when the event must be spoken instead. Zero happens when sound feedback
+   * is off ({@code pref_soundback_key}, read directly — the established pattern at the
+   * sites that need it), when the set has no sound for the event (the TalkBack and
+   * Hybrid unlock: speech carries it, which is the TalkBack behavior), and on any
+   * failure — the speech lines are today's behavior and always the safe landing.
+   */
+  private int lockFeedbackSound(SoundEvent event) {
+    try {
+      SharedPreferences prefs = SharedPreferencesUtils.getSharedPreferences(service);
+      boolean soundsOn =
+          SharedPreferencesUtils.getBooleanPref(
+              prefs,
+              service.getResources(),
+              R.string.pref_soundback_key,
+              R.bool.pref_soundback_default);
+      if (!soundsOn) {
+        return 0;
+      }
+      return HaroldSoundSets.soundFor(service, event);
+    } catch (Exception e) {
+      LogUtils.w(TAG, "Unable to resolve the lock feedback sound: %s", e);
+      return 0;
     }
   }
 
