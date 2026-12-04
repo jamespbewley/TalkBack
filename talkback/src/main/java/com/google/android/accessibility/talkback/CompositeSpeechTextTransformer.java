@@ -30,11 +30,11 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * own fail-open wrapper).
  *
  * <p>Harold installs the pronunciation dictionary first and the whole-utterance stages
- * after it (the shade-title substitution, then the launcher-page substitution): the
- * dictionary is word-level and may rewrite anywhere in an utterance, while the later
- * stages fire only when the whole utterance matches their stock shape, so they must
- * judge the final text — and each such stage's pattern is written so it cannot match
- * an earlier stage's output.
+ * after it (the shade-title substitution, then the launcher-page substitution, then
+ * the battery substitution): the dictionary is word-level and may rewrite anywhere in
+ * an utterance, while the later stages fire only when the whole utterance matches
+ * their stock shape, so they must judge the final text — and each such stage's pattern
+ * is written so it cannot match an earlier stage's output.
  */
 public final class CompositeSpeechTextTransformer implements SpeechTextTransformer {
 
